@@ -8,15 +8,19 @@ import { useCallback, useState } from 'react';
  * hooks/useFirstUseHint. The web's selection bar has text labels, so it needs
  * no tip naming its buttons.
  */
-export type FirstUseHintKey = 'marginIcon' | 'questionSearch';
+export type FirstUseHintKey =
+  | 'marginIcon' | 'questionSearch'
+  // Publish a Compilation / X-Ref from its ⋮ menu (components/PublishMenuHint).
+  | 'compilationPublish' | 'xrefPublish';
 
 const storageKey = (key: FirstUseHintKey) => `immerse.hint.${key}`;
 
 /**
  * Whether a tip is still due in this browser, and `spend` to use it up. Read
- * once, up front: `due` is only ever consulted in event handlers, never
- * rendered, so the server's answer (no storage there, so false) can't cause a
- * hydration mismatch. If storage is blocked the tip never shows rather than
+ * once, up front. Render `due` only into what appears after client-side data
+ * has loaded (the publish tip's rows) or consult it in event handlers, so the
+ * server's answer (no storage there, so false) can't cause a hydration
+ * mismatch. If storage is blocked the tip never shows rather than
  * showing every time.
  */
 export function useFirstUseHint(key: FirstUseHintKey): { due: boolean; spend: () => void } {

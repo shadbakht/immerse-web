@@ -5,6 +5,8 @@ import { createClient } from '@/lib/supabase/client';
 import { fetchSelectionsByUser } from '@/lib/fetchAnnotationSelections';
 import { pushXref, deleteRemote, cleanupOrphanedSelection } from '@/lib/annotationSync';
 import { ContextMenu, type MenuOption } from './ContextMenu';
+import PublishMenuBubble from './PublishMenuHint';
+import { useFirstUseHint } from '@/lib/useFirstUseHint';
 import { loadCatalog, loadSlugMaps, type CatalogBook } from '@/lib/catalog';
 import { scriptScale } from '@/lib/readerTypography';
 import { makeTraditionResolver } from '@/lib/tradition';
@@ -87,8 +89,12 @@ function formatDate(
 
 function XRefCard({
   row, searchQuery, onOpenBook, onDelete, onLabelSave, selected, onToggleSelected, isPublic, onTogglePublic,
+  publishHint, onClosePublishHint,
 }: {
   row: XRefRow;
+  /** The publish tip's text when this card carries it (PublishMenuHint). */
+  publishHint?: string;
+  onClosePublishHint?: () => void;
   isPublic: boolean;
   onTogglePublic: () => void;
   searchQuery: string;
@@ -135,7 +141,7 @@ function XRefCard({
       <div className="w-1 shrink-0 bg-[#5A9460] dark:bg-[#6BB073]" aria-hidden />
       <div className="flex-1 min-w-0">
       {/* Label row */}
-      <div className="flex items-center gap-2 px-3.5 py-2.5 border-b border-gray-100 dark:border-[#2D4050]">
+      <div className="relative flex items-center gap-2 px-3.5 py-2.5 border-b border-gray-100 dark:border-[#2D4050]">
         <button
           onClick={e => { e.stopPropagation(); onToggleSelected(); }}
           className={`shrink-0 w-[18px] h-[18px] rounded border-2 flex items-center justify-center transition-colors ${
@@ -167,8 +173,11 @@ function XRefCard({
         {isPublic && <GlobeIcon />}
         <p className="text-xs text-gray-300 dark:text-[#4A6478] shrink-0">{formatDate(row.createdAt, t, uiLanguage)}</p>
         <div onClick={e => e.stopPropagation()}>
-          <ContextMenu options={menuOptions} />
+          <ContextMenu options={menuOptions} attention={!!publishHint} />
         </div>
+        {publishHint && onClosePublishHint && (
+          <PublishMenuBubble text={publishHint} onClose={onClosePublishHint} />
+        )}
       </div>
 
       {/* Two quotes side by side */}
@@ -208,6 +217,9 @@ export default function XRefsScreen({ userId, onOpenBook, onOpenLibrary }: XRefs
   const [rows, setRows]               = useState<XRefRow[]>([]);
   // This user's X-Refs that are public on Discover (community_xrefs rows).
   const [publicIds, setPublicIds]     = useState<Set<string>>(new Set());
+  // The publish tip waits for publicIds so it never points at a public X-Ref.
+  const [publicIdsReady, setPublicIdsReady] = useState(false);
+  const { due: publishHintDue, spend: spendPublishHint } = useFirstUseHint('xrefPublish');
   const [loading, setLoading]         = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [openPairKeys, setOpenPairKeys] = useState<Set<string>>(new Set());
@@ -340,7 +352,7 @@ export default function XRefsScreen({ userId, onOpenBook, onOpenLibrary }: XRefs
         void pruneOrphanedCommunityXrefs(userId, liveIds)
           .catch(() => {})
           .then(() => fetchPublicXrefIds(userId))
-          .then(setPublicIds)
+          .then(ids => { setPublicIds(ids); setPublicIdsReady(true); })
           .catch(() => {});
       }
     } finally {
@@ -386,6 +398,7 @@ export default function XRefsScreen({ userId, onOpenBook, onOpenLibrary }: XRefs
     try {
       if (makePublic) {
         await publishXref(row, userId);
+        spendPublishHint();
         setPublicIds(prev => new Set(prev).add(row.id));
       } else {
         await unpublishXref(row.id, userId);
@@ -481,6 +494,18 @@ export default function XRefsScreen({ userId, onOpenBook, onOpenLibrary }: XRefs
       getPairName:  r => r.pairName,
     }).map(g => ({ pairKey: g.pairKey, name: g.pairName, xrefs: g.items })),
   [filtered]);
+
+  // The publish tip's X-Ref: the first private one showing (X-Refs show only
+  // inside an open pair, so this waits for one to open).
+  const publishHintXrefId = useMemo(() => {
+    if (!publishHintDue || !publicIdsReady || searchQuery.trim()) return null;
+    for (const pair of hierarchy) {
+      if (!openPairKeys.has(pair.pairKey)) continue;
+      const row = pair.xrefs.find(r => !publicIds.has(r.id));
+      if (row) return row.id;
+    }
+    return null;
+  }, [publishHintDue, publicIdsReady, searchQuery, hierarchy, openPairKeys, publicIds]);
 
   const togglePair = (pairKey: string) =>
     setOpenPairKeys(prev => { const next = new Set(prev); next.has(pairKey) ? next.delete(pairKey) : next.add(pairKey); return next; });
@@ -635,6 +660,8 @@ export default function XRefsScreen({ userId, onOpenBook, onOpenLibrary }: XRefs
                           onToggleSelected={() => toggleSelected(row.id)}
                           isPublic={publicIds.has(row.id)}
                           onTogglePublic={() => handleTogglePublic(row)}
+                          publishHint={row.id === publishHintXrefId ? t('xrefs.menuPublishHint', { action: t('share.discoverToggle') }) : undefined}
+                          onClosePublishHint={spendPublishHint}
                         />
                       ))}
                     </div>

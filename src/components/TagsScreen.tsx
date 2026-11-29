@@ -11,6 +11,8 @@ import { findMultiCompilationShare, ensureMultiCompilationShare, revokeSharedSet
 import { refreshSharedCompilation, pruneOrphanedSharedSets } from '@/lib/sharedSets';
 import { exportAsDocx, exportAsPdf, exportAsCsv, exportAsMarkdown, type TagRow, type SelRow } from '@/lib/tagExport';
 import { ContextMenu, type MenuOption } from './ContextMenu';
+import PublishMenuBubble from './PublishMenuHint';
+import { useFirstUseHint } from '@/lib/useFirstUseHint';
 import { Highlight } from './Highlight';
 import { AnnotationCard } from './AnnotationCard';
 import { scriptScale, scriptScaleForText, treeDepthWeight } from '@/lib/readerTypography';
@@ -229,7 +231,7 @@ function PassageRow({ sel, searchQuery, onOpenBook, onRemove, depth }: { sel: Se
   );
 }
 
-function TagCard({ tag, selectState, onToggleSelect, searchQuery, onOpenBook, onDelete, onRename, onToggleVisibility, onRemovePassage, depth, hasChildren, isOpen, onToggleOpen, count }: {
+function TagCard({ tag, selectState, onToggleSelect, searchQuery, onOpenBook, onDelete, onRename, onToggleVisibility, onRemovePassage, depth, hasChildren, isOpen, onToggleOpen, count, publishHint, onClosePublishHint }: {
   tag: TagRow;
   count?: number;
   selectState: CheckState;
@@ -244,6 +246,9 @@ function TagCard({ tag, selectState, onToggleSelect, searchQuery, onOpenBook, on
   onRename: (id: string, name: string) => void;
   onToggleVisibility: (id: string, visibility: string) => void;
   onRemovePassage: (tagId: string, selId: string) => void;
+  /** The publish tip's text when this row carries it (PublishMenuHint). */
+  publishHint?: string;
+  onClosePublishHint?: () => void;
 }) {
   const { t } = useTranslation();
   const open = isOpen ?? false;
@@ -304,6 +309,7 @@ function TagCard({ tag, selectState, onToggleSelect, searchQuery, onOpenBook, on
           </div>
         </div>
       )}
+      <div className="relative">
       <div
         // py-0.5: the checkbox's 44px tap target already sets the height, so
         // the row lands on the same 48px as the X-Refs and Notes headers.
@@ -330,8 +336,12 @@ function TagCard({ tag, selectState, onToggleSelect, searchQuery, onOpenBook, on
         <span className="text-xs text-gray-400 dark:text-[#5C7A8E] shrink-0 mx-2">{count ?? tag.selections.length}</span>
         <span className={`text-gray-400 dark:text-[#5C7A8E] text-sm shrink-0 transition-transform duration-150 inline-block ${open ? 'rotate-90' : ''} rtl:-scale-x-100`}>›</span>
         <div onClick={e => e.stopPropagation()} className="ms-2">
-          <ContextMenu options={menuOptions} />
+          <ContextMenu options={menuOptions} attention={!!publishHint} />
         </div>
+      </div>
+      {publishHint && onClosePublishHint && (
+        <PublishMenuBubble text={publishHint} onClose={onClosePublishHint} />
+      )}
       </div>
       {open && (
         <div>
@@ -350,6 +360,7 @@ export default function TagsScreen({ userId, onOpenBook, onOpenLibrary }: TagsSc
   const [tags, setTags] = useState<TagRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [organizing, setOrganizing] = useState(false); // drag-to-reorder mode
+  const { due: publishHintDue, spend: spendPublishHint } = useFirstUseHint('compilationPublish');
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
 
   // On drop: reorder among siblings (parent unchanged — Slice 2), recompute
@@ -638,6 +649,7 @@ export default function TagsScreen({ userId, onOpenBook, onOpenLibrary }: TagsSc
   }
 
   async function handleToggleVisibility(id: string, visibility: string) {
+    if (visibility === 'published') spendPublishHint();
     const tag = tags.find(t => t.id === id);
     if (!tag) return;
     // First publish: the community rules, once (Apple 1.2).
@@ -803,6 +815,13 @@ export default function TagsScreen({ userId, onOpenBook, onOpenLibrary }: TagsSc
     }
     return result;
   }, [tags, openTagIds, searchQuery]);
+
+  // The publish tip: the first private compilation's ⋮ pulses, with a bubble
+  // under it, until the bubble is closed or something is published.
+  const publishHintTagId = useMemo(() => {
+    if (!publishHintDue || organizing || searchQuery.trim()) return null;
+    return filtered.find(tg => (tg.visibility ?? 'private') === 'private')?.id ?? null;
+  }, [publishHintDue, organizing, searchQuery, filtered]);
 
   return (
     <div className="h-full flex flex-col max-w-2xl mx-auto w-full bg-white dark:bg-[#1B2A38]">
@@ -1037,6 +1056,8 @@ export default function TagsScreen({ userId, onOpenBook, onOpenLibrary }: TagsSc
                     onRename={handleRenameTag}
                     onToggleVisibility={handleToggleVisibility}
                     onRemovePassage={handleRemovePassage}
+                    publishHint={tag.id === publishHintTagId ? t('tags.menuPublishHint', { action: t('share.discoverToggle') }) : undefined}
+                    onClosePublishHint={spendPublishHint}
                   />
                   {inset !== null && (
                     <div className="bg-gray-100 dark:bg-[#2D4050]" style={{ height: 1, marginInlineStart: inset }} />

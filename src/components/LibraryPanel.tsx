@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback, useRef, useMemo, Fragment } from 'react';
+import { useEffect, useState, useCallback, useRef, useMemo, Fragment, type CSSProperties } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import type { NavTab } from './AppShell';
 import TagPanel from './TagPanel';
@@ -358,14 +358,14 @@ export default function LibraryPanel({ activeTab, userId, onOpenBook, onCollapse
           const uuid = slugMap.get(book.id) ?? book.id;
           return (
             <Fragment key={book.id}>
-            <div
-              className="flex items-center hover:bg-gray-50 dark:hover:bg-[#243040] transition-colors"
-              style={{ paddingInlineStart: bookPadLeft }}
-            >
+            <div className="flex items-stretch hover:bg-gray-50 dark:hover:bg-[#243040] transition-colors">
+              {/* The indent belongs to the checkbox and both targets fill the
+                  row's height, so a click anywhere in the row lands on one. */}
               <Checkbox
                 state={isChecked ? 'checked' : 'unchecked'}
                 onChange={() => toggleSlugs([book.id])}
                 className="pe-1 py-2.5 shrink-0"
+                style={{ paddingInlineStart: bookPadLeft }}
               />
               <button
                 onClick={() => onOpenBook(uuid)}
@@ -406,14 +406,12 @@ export default function LibraryPanel({ activeTab, userId, onOpenBook, onCollapse
 
           return (
             <div key={child.id}>
-              <div
-                className="flex items-center hover:bg-gray-50 dark:hover:bg-[#243040] transition-colors"
-                style={{ paddingInlineStart: catPadLeft }}
-              >
+              <div className="flex items-stretch hover:bg-gray-50 dark:hover:bg-[#243040] transition-colors">
                 <Checkbox
                   state={state}
                   onChange={() => toggleSlugs(childSlugs)}
                   className="pe-1 py-3 shrink-0"
+                  style={{ paddingInlineStart: catPadLeft }}
                 />
                 <button
                   onClick={() => toggleNode(child.id)}
@@ -1250,7 +1248,7 @@ export default function LibraryPanel({ activeTab, userId, onOpenBook, onCollapse
 
             return (
               <div key={root.id}>
-                <div className="flex items-center hover:bg-gray-50 dark:hover:bg-[#243040] transition-colors">
+                <div className="flex items-stretch hover:bg-gray-50 dark:hover:bg-[#243040] transition-colors">
                   <Checkbox state={state} onChange={() => toggleSlugs(rootSlugs)} className="ps-3 pe-1 py-3.5 shrink-0" />
                   <button
                     onClick={() => toggleNode(root.id)}
@@ -1280,7 +1278,7 @@ export default function LibraryPanel({ activeTab, userId, onOpenBook, onCollapse
               section added nothing. */}
           {importedBooks.length > 0 && (
             <div className="border-t border-gray-200 dark:border-[#2D4050] mt-1">
-              <div className="flex items-center border-b border-gray-100 dark:border-[#2D4050] hover:bg-gray-50 dark:hover:bg-[#243040] transition-colors">
+              <div className="flex items-stretch border-b border-gray-100 dark:border-[#2D4050] hover:bg-gray-50 dark:hover:bg-[#243040] transition-colors">
                 <Checkbox
                   state={checkState(importedBooks.map(b => b.id))}
                   onChange={() => toggleSlugs(importedBooks.map(b => b.id))}
@@ -1384,11 +1382,8 @@ function ImportedBookRow({ book, onOpen, onDelete }: {
   }
 
   return (
-    <div
-      className="flex items-center border-b border-gray-100 dark:border-[#2D4050] hover:bg-gray-50 dark:hover:bg-[#243040] transition-colors group"
-      style={{ paddingInlineStart: 36 }}
-    >
-      <button onClick={onOpen} className="flex-1 text-start py-2.5 min-w-0 pe-2">
+    <div className="flex items-stretch border-b border-gray-100 dark:border-[#2D4050] hover:bg-gray-50 dark:hover:bg-[#243040] transition-colors group">
+      <button onClick={onOpen} className="flex-1 text-start py-2.5 min-w-0 pe-2" style={{ paddingInlineStart: 36 }}>
         <div className="text-sm text-gray-800 dark:text-[#D2DCE8] truncate">{book.title}</div>
       </button>
       <button
@@ -1406,13 +1401,14 @@ function ImportedBookRow({ book, onOpen, onDelete }: {
 
 // ── Checkbox ──────────────────────────────────────────────────────────────────
 
-function Checkbox({ state, onChange, className }: {
+function Checkbox({ state, onChange, className, style }: {
   state: 'checked' | 'indeterminate' | 'unchecked';
   onChange: () => void;
   className?: string;
+  style?: CSSProperties;
 }) {
   return (
-    <button onClick={e => { e.stopPropagation(); onChange(); }} className={`flex items-center justify-center ${className}`}>
+    <button onClick={e => { e.stopPropagation(); onChange(); }} className={`flex items-center justify-center ${className}`} style={style}>
       <div className={`w-[18px] h-[18px] rounded border-2 flex items-center justify-center transition-colors shrink-0 ${
         state === 'checked'       ? 'bg-[#1B6B7B] dark:bg-[#2D9DB3] border-[#1B6B7B] dark:border-[#2D9DB3]' :
         state === 'indeterminate' ? 'border-[#1B6B7B] dark:border-[#2D9DB3]' : 'border-gray-300 dark:border-[#3A4D60]'

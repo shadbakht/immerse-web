@@ -11,7 +11,11 @@ export interface MenuOption {
   onClick: () => void;
 }
 
-export function ContextMenu({ options }: { options: MenuOption[] }) {
+export function ContextMenu({ options, attention = false }: {
+  options: MenuOption[];
+  /** Pulse the ⋮ button three times to draw the eye (the publish tip). */
+  attention?: boolean;
+}) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<{ top: number; right: number } | null>(null);
@@ -38,7 +42,11 @@ export function ContextMenu({ options }: { options: MenuOption[] }) {
   }
 
   return (
-    <div>
+    <div className="relative">
+      {/* Three pings, then it ends faded out (ping's last frame is opacity 0). */}
+      {attention && (
+        <span aria-hidden className="pointer-events-none absolute inset-0 rounded-lg ring-2 ring-[#3B82F6] animate-[ping_1s_cubic-bezier(0,0,0.2,1)_3_forwards]" />
+      )}
       <button
         ref={buttonRef}
         onClick={handleOpen}
