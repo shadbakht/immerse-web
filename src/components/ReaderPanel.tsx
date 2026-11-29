@@ -1700,28 +1700,13 @@ export default function ReaderPanel({ target, userId, onOpenBook, xrefPickFrom, 
       const sub = (ci >= 0 ? cl.slice(ci + 1) : cl).trim();
       const para = passage?.paragraph_number ? `p.${passage.paragraph_number}` : null;
       citation = '— ' + [book?.title, sub || null, para].filter(Boolean).join(', ');
-    } else if (fmt === 'scripture_sura_verse') {
-      const chapterNum = passage?.chapter_label?.match(/\d+/)?.[0] ?? '';
-      const verse = passage?.paragraph_number ? String(passage.paragraph_number) : '';
-      const loc = chapterNum && verse ? `${chapterNum}:${verse}` : chapterNum || verse;
-      citation = `— ${book?.title ?? "The Qur'an"}${loc ? ` ${loc}` : ''}`;
-    } else if (fmt === 'bible') {
-      const chapterNum = passage?.chapter_label?.match(/\d+/)?.[0] ?? '';
-      const verse = passage?.paragraph_number ? String(passage.paragraph_number) : '';
-      const loc = chapterNum && verse ? `${chapterNum}:${verse}` : chapterNum || verse;
-      const bookPart = book?.title ? `${book.title}${loc ? ` ${loc}` : ''}` : loc;
-      citation = bookPart ? `— The Bible, ${bookPart}` : '— The Bible';
-    } else if (fmt === 'tanakh') {
-      const chapterNum = passage?.chapter_label?.match(/\d+/)?.[0] ?? '';
-      const verse = passage?.paragraph_number ? String(passage.paragraph_number) : '';
-      const loc = chapterNum && verse ? `${chapterNum}:${verse}` : chapterNum || verse;
-      // Titles are "Hebrew (English)"; cite the English name to match mobile.
-      const title = book?.title ? (book.title.match(/\(([^)]+)\)\s*$/)?.[1] ?? book.title) : '';
-      const bookPart = title ? `${title}${loc ? ` ${loc}` : ''}` : loc;
-      citation = bookPart ? `— Tanakh, ${bookPart}` : '— Tanakh';
-    } else if (fmt === 'numbered_sections') {
-      // Guru Granth Sahib: paragraph_number == Ang (SGGS page).
-      citation = passage?.paragraph_number ? `— Guru Granth Sahib, Ang ${passage.paragraph_number}` : '— Guru Granth Sahib';
+    } else if (fmt === 'scripture_sura_verse' || fmt === 'bible' || fmt === 'book_chapter_verse'
+      || fmt === 'tanakh' || fmt === 'numbered_sections') {
+      // Scripture: the shared builder, so the collection name is in the BOOK's
+      // language ("— 圣经, 加拉太书 3:28", never "— The Bible, 加拉太书 3:28")
+      // and matches every other citation on both platforms. This branch used
+      // to hard-code the English names (fixed 2026-11-28).
+      citation = '— ' + buildCitation(passage, { title: book?.title, citation_format: fmt, language: book?.language });
     } else if (fmt === 'author_book_section_native_number') {
       // The Hidden Words: section in chapter_label, native number in paragraph_number.
       const author = book?.authorName && book.authorName !== book?.title ? book.authorName : null;
