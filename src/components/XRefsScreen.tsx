@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useMemo } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { fetchSelectionsByUser } from '@/lib/fetchAnnotationSelections';
 import { pushXref, deleteRemote, cleanupOrphanedSelection } from '@/lib/annotationSync';
-import { ContextMenu, type MenuOption } from './ContextMenu';
+import { ContextMenu, PublishMenuIcon, type MenuOption } from './ContextMenu';
 import PublishMenuBubble from './PublishMenuHint';
 import { useFirstUseHint } from '@/lib/useFirstUseHint';
 import { loadCatalog, loadSlugMaps, type CatalogBook } from '@/lib/catalog';
@@ -131,7 +131,7 @@ function XRefCard({
   const menuOptions: MenuOption[] = [
     // Publish to / remove from Discover — the web's stand-in for mobile's swipe,
     // worded like the Compilations screen's menu.
-    { label: isPublic ? t('share.stopDiscover') : t('share.discoverToggle'), icon: isPublic ? '🔓' : '🔒', onClick: onTogglePublic },
+    { label: isPublic ? t('share.swipePrivate') : t('share.swipePublish'), icon: <PublishMenuIcon isPublic={isPublic} />, onClick: onTogglePublic },
     { label: t('common.delete'), icon: '🗑️', color: 'danger', onClick: () => { if (confirm(t('xrefs.deleteConfirm'))) onDelete(row.id); } },
   ];
 
@@ -660,7 +660,7 @@ export default function XRefsScreen({ userId, onOpenBook, onOpenLibrary }: XRefs
                           onToggleSelected={() => toggleSelected(row.id)}
                           isPublic={publicIds.has(row.id)}
                           onTogglePublic={() => handleTogglePublic(row)}
-                          publishHint={row.id === publishHintXrefId ? t('xrefs.menuPublishHint', { action: t('share.discoverToggle') }) : undefined}
+                          publishHint={row.id === publishHintXrefId ? t('xrefs.menuPublishHint', { action: t('share.swipePublish') }) : undefined}
                           onClosePublishHint={spendPublishHint}
                         />
                       ))}

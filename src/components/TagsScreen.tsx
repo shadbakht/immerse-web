@@ -10,7 +10,7 @@ import { getShareState, createShareLink, revokeShareLink, shareUrl, type ShareSt
 import { findMultiCompilationShare, ensureMultiCompilationShare, revokeSharedSet } from '@/lib/sharedSets';
 import { refreshSharedCompilation, pruneOrphanedSharedSets } from '@/lib/sharedSets';
 import { exportAsDocx, exportAsPdf, exportAsCsv, exportAsMarkdown, type TagRow, type SelRow } from '@/lib/tagExport';
-import { ContextMenu, type MenuOption } from './ContextMenu';
+import { ContextMenu, PublishMenuIcon, type MenuOption } from './ContextMenu';
 import PublishMenuBubble from './PublishMenuHint';
 import { useFirstUseHint } from '@/lib/useFirstUseHint';
 import { Highlight } from './Highlight';
@@ -262,8 +262,9 @@ function TagCard({ tag, selectState, onToggleSelect, searchQuery, onOpenBook, on
       onClick: () => setRenaming(true),
     },
     {
-      label: tag.visibility === 'published' ? t('share.stopDiscover') : t('share.discoverToggle'),
-      icon: tag.visibility === 'published' ? '🔓' : '🔒',
+      // Same words and marks as mobile's swipe-right button.
+      label: tag.visibility === 'published' ? t('share.swipePrivate') : t('share.swipePublish'),
+      icon: <PublishMenuIcon isPublic={tag.visibility === 'published'} />,
       onClick: () => onToggleVisibility(tag.id, tag.visibility === 'published' ? 'private' : 'published'),
     },
     {
@@ -1056,7 +1057,7 @@ export default function TagsScreen({ userId, onOpenBook, onOpenLibrary }: TagsSc
                     onRename={handleRenameTag}
                     onToggleVisibility={handleToggleVisibility}
                     onRemovePassage={handleRemovePassage}
-                    publishHint={tag.id === publishHintTagId ? t('tags.menuPublishHint', { action: t('share.discoverToggle') }) : undefined}
+                    publishHint={tag.id === publishHintTagId ? t('tags.menuPublishHint', { action: t('share.swipePublish') }) : undefined}
                     onClosePublishHint={spendPublishHint}
                   />
                   {inset !== null && (

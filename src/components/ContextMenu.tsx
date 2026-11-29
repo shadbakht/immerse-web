@@ -1,14 +1,36 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from '@/contexts/LanguageProvider';
 
 export interface MenuOption {
   label: string;
-  icon?: string;
+  /** An emoji, or an icon element (PublishMenuIcon). */
+  icon?: ReactNode;
   color?: 'default' | 'danger';
   onClick: () => void;
+}
+
+/**
+ * The Publish / Private item's icon: a blue globe or a teal lock, the same
+ * marks and colours as mobile's swipe-right button.
+ */
+export function PublishMenuIcon({ isPublic }: { isPublic: boolean }) {
+  return isPublic ? (
+    // lucide `lock`
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0D9488" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+    </svg>
+  ) : (
+    // lucide `globe`
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+      <path d="M2 12h20" />
+    </svg>
+  );
 }
 
 export function ContextMenu({ options, attention = false }: {
@@ -72,7 +94,7 @@ export function ContextMenu({ options, attention = false }: {
                 option.color === 'danger' ? 'text-red-600 hover:bg-red-50' : 'text-gray-700 dark:text-[#B8C7D6]'
               }`}
             >
-              {option.icon && <span className="text-base">{option.icon}</span>}
+              {option.icon && <span className="text-base inline-flex items-center">{option.icon}</span>}
               {option.label}
             </button>
           ))}
