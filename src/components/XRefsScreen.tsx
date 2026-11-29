@@ -57,6 +57,8 @@ interface XRefRow {
   bookLanguageB: string;
   pairKey:    string;  // sorted tradId1+'↔'+tradId2
   pairName:   string;  // "Bahá'í ↔ Christianity"
+  /** A side quotes an imported book (no web passage), so it can never be made public. */
+  hasImported: boolean;
 }
 
 interface XRefsScreenProps {
@@ -301,6 +303,8 @@ export default function XRefsScreen({ userId, onOpenBook, onOpenLibrary }: XRefs
         return {
           snapshot: s.snapshot_text, citation: s.citation, bookId: s.book_id, passageId: s.passage_id,
           bookTitle: s.book_title ?? '',
+          // Imported-book quotes carry no catalog passage.
+          imported: !!(s as { importedReadOnly?: boolean }).importedReadOnly || !s.passage_id,
           // A selection whose passage row is gone still knows its book's slug.
           bookKey: s.book_id || s.book_local_id || '',
         };
@@ -340,6 +344,7 @@ export default function XRefsScreen({ userId, onOpenBook, onOpenLibrary }: XRefs
           bookLanguageB: bookLang(b.bookKey),
           pairKey,
           pairName,
+          hasImported: a.imported || b.imported,
         };
       });
       setRows(loaded);
@@ -501,7 +506,8 @@ export default function XRefsScreen({ userId, onOpenBook, onOpenLibrary }: XRefs
     if (!publishHintDue || !publicIdsReady || searchQuery.trim()) return null;
     for (const pair of hierarchy) {
       if (!openPairKeys.has(pair.pairKey)) continue;
-      const row = pair.xrefs.find(r => !publicIds.has(r.id));
+      // Skip X-Refs with an imported-book quote — those can't be made public.
+      const row = pair.xrefs.find(r => !r.hasImported && !publicIds.has(r.id));
       if (row) return row.id;
     }
     return null;

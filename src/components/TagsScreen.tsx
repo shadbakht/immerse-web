@@ -821,8 +821,16 @@ export default function TagsScreen({ userId, onOpenBook, onOpenLibrary }: TagsSc
   // under it, until the bubble is closed or something is published.
   const publishHintTagId = useMemo(() => {
     if (!publishHintDue || organizing || searchQuery.trim()) return null;
-    return filtered.find(tg => (tg.visibility ?? 'private') === 'private')?.id ?? null;
-  }, [publishHintDue, organizing, searchQuery, filtered]);
+    // Skip a compilation whose quotes (its own and its sub-compilations') all
+    // come from imported books — they never reach Discover (no web passage),
+    // so publishing it would leave nothing to show.
+    const selsById = new Map(tags.map(tg => [tg.id, tg.selections]));
+    const onlyImported = (id: string) => {
+      const sels = subtreeIds(id).flatMap(sub => selsById.get(sub) ?? []);
+      return sels.length > 0 && sels.every(sel => !sel.passage_id);
+    };
+    return filtered.find(tg => (tg.visibility ?? 'private') === 'private' && !onlyImported(tg.id))?.id ?? null;
+  }, [publishHintDue, organizing, searchQuery, filtered, tags, subtreeIds]);
 
   return (
     <div className="h-full flex flex-col max-w-2xl mx-auto w-full bg-white dark:bg-[#1B2A38]">
