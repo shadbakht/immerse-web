@@ -245,10 +245,10 @@ const supportEn: SupportContent = {
   intro: 'Need help with Immerse? We’re happy to assist. Email us and we’ll get back to you as soon as we can.',
   contactLabel: 'Contact',
   sections: [
-    { title: 'Resetting your password', html: 'On the sign-in screen, tap <b>Forgot password?</b> and enter your email. We’ll send a link to set a new password. (Check your spam folder if it doesn’t arrive within a few minutes.)' },
+    { title: 'Resetting your password', html: 'On the login screen, tap <b>Forgot password?</b> and enter your email. We’ll send a link to set a new password. (Check your spam folder if it doesn’t arrive within a few minutes.)' },
     { title: 'Managing your subscription', html: 'Immerse Pro subscriptions are managed where you bought them: on <b>iOS</b> via your Apple ID subscriptions, on <b>Android</b> via Google Play subscriptions, and on the <b>web</b> from Settings. New accounts include a free trial; you can cancel anytime before it ends to avoid being charged.' },
     { title: 'Deleting your account', html: 'Open <b>Settings</b> in the app and choose <b>Delete Account</b>. This permanently removes your account and the content stored on our servers.' },
-    { title: 'Annotations not syncing', html: 'Make sure you’re signed in to the same account on each device and have an internet connection. Your highlights, compilations, notes, cross-references, and reading progress sync automatically. If something still looks off, email us the details and we’ll help.' },
+    { title: 'Annotations not syncing', html: 'Make sure you’re logged in to the same account on each device and have an internet connection. Your highlights, compilations, notes, cross-references, and reading progress sync automatically. If something still looks off, email us the details and we’ll help.' },
   ],
   privacyLinkIntro: 'See our ',
   privacyLinkText: 'Privacy Policy, Terms of Service, and Community Guidelines',
