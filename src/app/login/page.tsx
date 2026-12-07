@@ -155,6 +155,14 @@ function LoginPageInner() {
           options: { data: { full_name: fullName || email, username: username.toLowerCase().trim() } },
         });
         if (error) throw error;
+        // Email already registered (often via Google/Apple): Supabase answers
+        // with a stand-in user that has no identities and sends NO email, so
+        // waiting for a code would wait forever. Send them to Log In instead.
+        if (signUpData?.user && (signUpData.user.identities?.length ?? 0) === 0) {
+          setScreenMode('signin');
+          setError(`${t('auth.emailExists')}. ${t('auth.emailExistsBody')}`);
+          return;
+        }
         // Create profiles row immediately so Settings screen shows the right info on first login
         if (signUpData?.user?.id) {
           supabase.from('profiles').insert({
