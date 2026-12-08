@@ -82,7 +82,10 @@ export default function HomePanel({ userId, onOpenBook, onTabChange }: HomePanel
           const slug = uuidToSlug.get(p.book_id);
           const catBook = slug ? catalogBookMap.get(slug) : null;
           const title    = catBook?.title ?? '—';
-          const subtitle = catBook ? bookAuthorName(catalog, catBook) : '';
+          // The English Bible and its Apocrypha shelf read "The Bible", like their
+          // citations ("— The Bible, John 3:16."). Held in step with mobile HomeScreen.
+          const isEnBible = !!catBook && (catBook.id.startsWith('bible-kjv-') || catBook.categoryId === 'cat-christian-douay-rheims');
+          const subtitle = !catBook ? '' : isEnBible ? t('citation.bible') : bookAuthorName(catalog, catBook);
 
           return {
             bookId:    p.book_id,
