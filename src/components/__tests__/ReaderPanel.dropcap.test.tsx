@@ -57,6 +57,7 @@ describe('keepsVerseLines', () => {
     expect(keepsVerseLines({ isJain: true, language: 'hi' })).toBe(true);
     expect(keepsVerseLines({ language: 'fa' })).toBe(true);
     expect(keepsVerseLines({ language: 'ru' })).toBe(true);
+    expect(keepsVerseLines({ isVerseShelf: true, language: 'pt' })).toBe(true);
   });
   it('leaves other books alone', () => {
     expect(keepsVerseLines({ language: 'en' })).toBe(false);

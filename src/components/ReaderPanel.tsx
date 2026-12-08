@@ -109,6 +109,8 @@ interface BookMeta {
   // Jainismus): every verse/sūtra is numbered, so an unnumbered body row is the
   // credit line, and the Samayasāra Nāṭaka's verses carry \n-separated lines.
   isJain?: boolean;
+  /** Verse text on a shelf of another language: pt Tao Te Ching, hi Rāmcharitmānas. */
+  isVerseShelf?: boolean;
 }
 
 /** catalog.json's categoryId for a book, by its Supabase uuid — resolved via the
@@ -124,8 +126,8 @@ async function resolveCategoryId(uuid: string, supabase: ReturnType<typeof creat
   }
 }
 
-function shelfFlags(categoryId: string | undefined): Pick<BookMeta, 'isBahai' | 'isBuddhist' | 'isJain'> {
-  return { isBahai: !!categoryId?.includes('bahai'), isBuddhist: !!categoryId?.startsWith('cat-buddhist'), isJain: !!categoryId?.includes('jain') };
+function shelfFlags(categoryId: string | undefined): Pick<BookMeta, 'isBahai' | 'isBuddhist' | 'isJain' | 'isVerseShelf'> {
+  return { isBahai: !!categoryId?.includes('bahai'), isBuddhist: !!categoryId?.startsWith('cat-buddhist'), isJain: !!categoryId?.includes('jain'), isVerseShelf: categoryId === 'cat-pt-more-chinese' || categoryId === 'cat-hi-hindu' };
 }
 
 /** A translator's colophon ("translated from the Pali by / Thanissaro Bhikkhu /
@@ -144,9 +146,9 @@ function isTabletScript(language: string | null | undefined): boolean {
  * Other languages are left out on purpose: English prose carries stray \n that
  * reads as one paragraph today.
  */
-export function keepsVerseLines(book: { isBuddhist?: boolean; isJain?: boolean; language?: string } | null | undefined): boolean {
+export function keepsVerseLines(book: { isBuddhist?: boolean; isJain?: boolean; isVerseShelf?: boolean; language?: string } | null | undefined): boolean {
   if (!book) return false;
-  return !!book.isBuddhist || !!book.isJain || /^(fa|ru)(-|$)/i.test(book.language ?? '');
+  return !!book.isBuddhist || !!book.isJain || !!book.isVerseShelf || /^(fa|ru)(-|$)/i.test(book.language ?? '');
 }
 
 export function isCreditPassage(
