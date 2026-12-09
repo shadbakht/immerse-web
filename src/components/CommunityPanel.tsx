@@ -833,7 +833,6 @@ export default function CommunityPanel({ user, onOpenBook }: CommunityPanelProps
                 </button>
                 {showExportMenu && (
                   <div className="absolute end-0 top-full mt-1 bg-white dark:bg-[#1B2A38] rounded-xl shadow-lg border border-gray-200 dark:border-[#2D4050] z-20 min-w-[160px] py-1">
-                    <PaperToggle />
                     {([
                       { label: 'PDF',                 format: 'pdf'      },
                       { label: t('export.docxShort'), format: 'docx'     },
@@ -898,7 +897,8 @@ export default function CommunityPanel({ user, onOpenBook }: CommunityPanelProps
                         )}
                       </div>
                     )}
-                  </div>
+                  <PaperToggle />
+</div>
                 )}
               </div>
             </div>

@@ -543,7 +543,6 @@ export default function XRefsScreen({ userId, onOpenBook, onOpenLibrary }: XRefs
               </button>
               {showExportMenu && (
                 <div className="absolute end-0 top-full mt-1 bg-white dark:bg-[#1B2A38] rounded-xl shadow-lg border border-gray-200 dark:border-[#2D4050] z-20 min-w-[200px]">
-                  <PaperToggle />
                   <div className="py-1">
                     {([
                       { label: 'PDF',                 format: 'pdf'      },
@@ -603,7 +602,8 @@ export default function XRefsScreen({ userId, onOpenBook, onOpenLibrary }: XRefs
                       </div>
                     )}
                   </div>
-                </div>
+                <PaperToggle />
+</div>
               )}
             </div>
           )}
