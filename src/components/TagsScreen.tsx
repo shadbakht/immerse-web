@@ -560,16 +560,31 @@ export default function TagsScreen({ userId, onOpenBook, onOpenLibrary }: TagsSc
       // Check which selection IDs have notes or xrefs (for disabling export toggles)
       const allSelIds = Object.values(selsByTag).flat().map(s => s.id);
       if (allSelIds.length > 0) {
+        // Paragraph-aware, like the export: a note or cross-reference on any highlight inside a quote's
+        // paragraph counts for that quote.
+        const { data: own } = await supabase.from('selections').select('id, passage_id').in('id', allSelIds);
+        const passageOf = new Map<string, string>((own ?? []).filter((r: any) => r.passage_id).map((r: any) => [r.id as string, r.passage_id as string]));
+        const passageIds = [...new Set(passageOf.values())];
+        const { data: sibs } = passageIds.length
+          ? await supabase.from('selections').select('id, passage_id').in('passage_id', passageIds)
+          : { data: [] as any[] };
+        const membersByPassage = new Map<string, string[]>();
+        for (const sb of (sibs ?? []) as any[]) (membersByPassage.get(sb.passage_id) ?? membersByPassage.set(sb.passage_id, []).get(sb.passage_id)!).push(sb.id);
+        const queryIds = [...new Set([...allSelIds, ...(sibs ?? []).map((sb: any) => sb.id as string)])];
         const [{ data: noteData }, { data: xrefsAData }, { data: xrefsBData }] = await Promise.all([
-          supabase.from('notes').select('selection_id').in('selection_id', allSelIds),
-          supabase.from('xrefs').select('selection_a_id').in('selection_a_id', allSelIds),
-          supabase.from('xrefs').select('selection_b_id').in('selection_b_id', allSelIds),
+          supabase.from('notes').select('selection_id').in('selection_id', queryIds),
+          supabase.from('xrefs').select('selection_a_id').in('selection_a_id', queryIds),
+          supabase.from('xrefs').select('selection_b_id').in('selection_b_id', queryIds),
         ]);
-        setSelIdsWithNotes(new Set((noteData ?? []).map((n: any) => n.selection_id as string)));
-        setSelIdsWithXrefs(new Set([
+        const noted = new Set<string>((noteData ?? []).map((n: any) => n.selection_id as string));
+        const xrefd = new Set<string>([
           ...(xrefsAData ?? []).map((x: any) => x.selection_a_id as string),
           ...(xrefsBData ?? []).map((x: any) => x.selection_b_id as string),
-        ]));
+        ]);
+        const covers = (set: Set<string>, id: string) =>
+          set.has(id) || (membersByPassage.get(passageOf.get(id) ?? '') ?? []).some(m => set.has(m));
+        setSelIdsWithNotes(new Set(allSelIds.filter(id => covers(noted, id))));
+        setSelIdsWithXrefs(new Set(allSelIds.filter(id => covers(xrefd, id))));
       }
 
       // Build tree-ordered flat list: top-level first (sort_order), then children under parent

@@ -89,28 +89,49 @@ async function fetchEnrichedData(selIds: string[], opts: ExportOptions): Promise
   if (!allSelIds.length) return { notesBySelId: {}, xrefsBySel: {}, selFullMap: {} };
 
   const supabase = createClient();
+
+  // A quote's notes and cross-references count when they sit on its own highlight OR on another
+  // highlight of the user's inside the same paragraph (a note is usually made on a sentence or two
+  // of a quoted paragraph, not on the whole of it). `groupOf` maps every highlight in play to the
+  // compilation quotes it belongs to.
+  const groupOf: Record<string, string[]> = {};
+  const add = (member: string, primary: string) => { const g = (groupOf[member] ??= []); if (!g.includes(primary)) g.push(primary); };
+  allSelIds.forEach(id => add(id, id));
+  const { data: ownRows } = await supabase.from('selections').select('id, passage_id').in('id', allSelIds);
+  const passageOf: Record<string, string> = {};
+  for (const r of (ownRows ?? []) as any[]) if (r.passage_id) passageOf[r.id] = r.passage_id;
+  const passageIds = [...new Set(Object.values(passageOf))];
+  if (passageIds.length) {
+    const { data: sibs } = await supabase.from('selections').select('id, passage_id').in('passage_id', passageIds);
+    for (const sb of (sibs ?? []) as any[]) {
+      for (const [primary, pid] of Object.entries(passageOf)) if (pid === sb.passage_id) add(sb.id, primary);
+    }
+  }
+  const queryIds = Object.keys(groupOf);
+  const queryIdSet = new Set(queryIds);
+
   const [{ data: selFullData }, { data: notesData }, xrefsResult] = await Promise.all([
     supabase.from('selections').select('id, start_pid, end_pid, start_offset, end_offset, created_at').in('id', allSelIds),
     opts.includeNotes
-      ? supabase.from('notes').select('selection_id, content').in('selection_id', allSelIds)
+      ? supabase.from('notes').select('selection_id, content').in('selection_id', queryIds)
       : Promise.resolve({ data: [] }),
     opts.includeXrefs
       ? (async () => {
           const [{ data: ra }, { data: rb }] = await Promise.all([
-            supabase.from('xrefs').select('id, selection_a_id, selection_b_id, label').in('selection_a_id', allSelIds),
-            supabase.from('xrefs').select('id, selection_a_id, selection_b_id, label').in('selection_b_id', allSelIds),
+            supabase.from('xrefs').select('id, selection_a_id, selection_b_id, label').in('selection_a_id', queryIds),
+            supabase.from('xrefs').select('id, selection_a_id, selection_b_id, label').in('selection_b_id', queryIds),
           ]);
           const seen = new Set<string>();
           const all = [...(ra ?? []), ...(rb ?? [])].filter(x => { if (seen.has(x.id)) return false; seen.add(x.id); return true; });
           // Fetch snapshot texts for the "other" side
-          const otherIds = [...new Set(all.map(x => allSelIds.includes(x.selection_a_id) ? x.selection_b_id : x.selection_a_id).filter(id => !allSelIds.includes(id)))];
+          const otherIds = [...new Set(all.map(x => queryIdSet.has(x.selection_a_id) ? x.selection_b_id : x.selection_a_id).filter(id => !queryIdSet.has(id)))];
           const otherSnaps: Record<string, string> = {};
           if (otherIds.length) {
             const { data: others } = await supabase.from('selections').select('id, snapshot_text').in('id', otherIds);
             for (const s of (others ?? []) as any[]) otherSnaps[s.id] = s.snapshot_text ?? '';
           }
           return all.map(x => {
-            const myId    = allSelIds.includes(x.selection_a_id) ? x.selection_a_id : x.selection_b_id;
+            const myId    = queryIdSet.has(x.selection_a_id) ? x.selection_a_id : x.selection_b_id;
             const otherId = myId === x.selection_a_id ? x.selection_b_id : x.selection_a_id;
             const display = x.label || `"${(otherSnaps[otherId] ?? '').slice(0, 80)}${(otherSnaps[otherId] ?? '').length > 80 ? '…' : ''}"`;
             return { myId, display };
@@ -121,12 +142,18 @@ async function fetchEnrichedData(selIds: string[], opts: ExportOptions): Promise
 
   const notesBySelId: Record<string, string[]> = {};
   for (const n of (notesData ?? []) as any[]) {
-    (notesBySelId[n.selection_id] ??= []).push(n.content ?? '');
+    for (const primary of groupOf[n.selection_id] ?? []) {
+      const list = (notesBySelId[primary] ??= []);
+      if (!list.includes(n.content ?? '')) list.push(n.content ?? '');
+    }
   }
 
   const xrefsBySel: Record<string, string[]> = {};
   for (const { myId, display } of (xrefsResult as any[])) {
-    (xrefsBySel[myId] ??= []).push(display);
+    for (const primary of groupOf[myId] ?? []) {
+      const list = (xrefsBySel[primary] ??= []);
+      if (!list.includes(display)) list.push(display);
+    }
   }
 
   const selFullMap: Record<string, any> = {};
