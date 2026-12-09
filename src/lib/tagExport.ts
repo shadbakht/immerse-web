@@ -294,9 +294,9 @@ export async function exportAsPdf(selectedTags: TagRow[], opts: ExportOptions = 
   <meta charset="utf-8"/>
   <title>${escapeHtml(exportBaseName(selectedTags))}</title>
   <style>
-    /* 1in margins on every page. Without this the print dialog's own default
+    /* 1.75cm margins on every page. Without this the print dialog's own default
        applies and a line landing on the page break is cut through. */
-    @page { size: ${currentPaper().css}; margin: 1in; }
+    @page { size: ${currentPaper().css}; margin: 1.75cm; }
     body { font-family: Georgia, 'Times New Roman', serif; margin: 0 auto; padding: 40px 36px; line-height: 1.75; color: #1C2B35; font-size: 14px; max-width: 640px; orphans: 2; widows: 2; }
     .tag-heading { font-size: 22px; color: #1B6B7B; font-weight: 400; margin: 48px 0 10px; padding-bottom: 6px; border-bottom: 1px solid #E5E7EB; page-break-after: avoid; break-after: avoid; }
     .tag-heading:first-child { margin-top: 0; }

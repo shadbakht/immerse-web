@@ -106,7 +106,7 @@ export async function exportAsPdf(rows: NoteExportRow[]): Promise<void> {
   <meta charset="utf-8"/>
   <title>${escapeHtml(fileBase(t))}</title>
   <style>
-    @page { size: ${currentPaper().css}; margin: 1in; }
+    @page { size: ${currentPaper().css}; margin: 1.75cm; }
     body { font-family: Georgia, 'Times New Roman', serif; margin: 0 auto; padding: 40px 36px;
            line-height: 1.7; color: #1C2B35; font-size: 14px; max-width: 720px; orphans: 2; widows: 2; }
     .export-title { font-size: 11px; color: #9CA3AF; margin: 0 0 34px; }

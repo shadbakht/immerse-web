@@ -103,7 +103,7 @@ export function currentPaper(): Paper {
   return paperForRegion(regionOfLocale(locale));
 }
 
-/** Word section properties: the paper size at 1in margins. */
+/** Word section properties: the paper size at 1.75cm margins. */
 export function docPageProps(p: Paper = currentPaper()) {
-  return { page: { size: { width: p.twipW, height: p.twipH }, margin: { top: 1440, right: 1440, bottom: 1440, left: 1440 } } };
+  return { page: { size: { width: p.twipW, height: p.twipH }, margin: { top: 992, right: 992, bottom: 992, left: 992 } } };
 }
