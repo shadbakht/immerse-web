@@ -138,7 +138,8 @@ export async function exportAsPdf(rows: XRefExportRow[]): Promise<void> {
   <title>${escapeHtml(fileBase(rows))}</title>
   <style>
     body { font-family: Georgia, 'Times New Roman', serif; margin: 0 auto; padding: 40px 36px;
-           line-height: 1.7; color: #1C2B35; font-size: 14px; max-width: 720px; orphans: 2; widows: 2; }
+           line-height: 1.7; color: #1C2B35; font-size: 14px; max-width: 720px; orphans: 2; widows: 2;
+           -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .export-title { font-size: 11px; color: #9CA3AF; margin: 0 0 34px; }
     .pair-h { font-size: 20px; color: #1B6B7B; font-weight: 400; margin: 34px 0 14px; text-align: center;
               padding-bottom: 6px; border-bottom: 1px solid #E5E7EB; page-break-after: avoid; break-after: avoid; }
@@ -149,7 +150,7 @@ export async function exportAsPdf(rows: XRefExportRow[]): Promise<void> {
     .xref-block[data-lead] { page-break-inside: auto; break-inside: auto; }
     .xref-block[data-lead] .xref-row { page-break-inside: auto; break-inside: auto; }
     .xref-row { display: flex; page-break-inside: avoid; break-inside: avoid; }
-    .xref-rule { width: 1px; background: #D1D5DB; flex: 0 0 1px; }
+    .xref-rule { width: 0; border-left: 1px solid #D1D5DB; flex: 0 0 0; }
     .xref-side { flex: 1; padding: 0 18px; }
     .xref-side:first-child { padding-left: 0; }
     .xref-side:last-child { padding-right: 0; }
