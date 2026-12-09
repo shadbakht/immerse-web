@@ -78,8 +78,23 @@ export function paperForRegion(region?: string): Paper {
   return !region || LETTER_REGIONS.has(region) ? LETTER : A4;
 }
 
-/** Paper for this device / browser, from its locale's region. */
+const PAPER_KEY = 'immerse.exportPaper';
+
+/** The reader's explicit Letter/A4 choice (null = follow the locale). */
+export function getPaperChoice(): 'letter' | 'A4' | null {
+  try {
+    const v = localStorage.getItem(PAPER_KEY);
+    return v === 'letter' || v === 'A4' ? v : null;
+  } catch { return null; }
+}
+export function setPaperChoice(css: 'letter' | 'A4'): void {
+  try { localStorage.setItem(PAPER_KEY, css); } catch { /* private mode: applies to this page only via state */ }
+}
+
+/** Paper for this browser: the reader's choice, else from its locale's region. */
 export function currentPaper(): Paper {
+  const chosen = getPaperChoice();
+  if (chosen) return chosen === 'A4' ? A4 : LETTER;
   let locale: string | undefined;
   try {
     locale = (typeof navigator !== 'undefined' && navigator.languages?.[0])

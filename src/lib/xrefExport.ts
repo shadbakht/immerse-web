@@ -118,7 +118,7 @@ export async function exportAsPdf(rows: XRefExportRow[]): Promise<void> {
   for (const [pairIdx, pair] of grouped(rows).entries()) {
     body += `\n  <h2 class="pair-h${pairIdx > 0 ? ' new-page' : ''}">${escapeHtml(pair.pairName)}</h2>`;
     for (const [rowIdx, row] of pair.items.entries()) {
-      body += `\n  <div class="xref-block${rowIdx === 0 ? ' first' : ''}">`;
+      body += `\n  <div class="xref-block"${rowIdx === 0 ? ' data-lead' : ''}>`;
       if (row.label) body += `\n    <p class="xref-label">${escapeHtml(row.label)}</p>`;
       body += `\n    <div class="xref-row">` +
         `\n      <div class="xref-side"><p class="quote">“${escapeHtml(row.a.snapshotText)}”</p>` +
@@ -145,8 +145,8 @@ export async function exportAsPdf(rows: XRefExportRow[]): Promise<void> {
     .pair-h.new-page { page-break-before: always; break-before: page; margin-top: 0; }
     .xref-block { margin-bottom: 22px; page-break-inside: avoid; break-inside: avoid; }
     .xref-label { font-size: 12px; font-weight: 700; color: #1B6B7B; margin: 0 0 8px; }
-    .xref-block.first { page-break-inside: auto; break-inside: auto; }
-    .xref-block.first .xref-row { page-break-inside: auto; break-inside: auto; }
+    .xref-block[data-lead] { page-break-inside: auto; break-inside: auto; }
+    .xref-block[data-lead] .xref-row { page-break-inside: auto; break-inside: auto; }
     .xref-row { display: flex; page-break-inside: avoid; break-inside: avoid; }
     .xref-rule { width: 1px; background: #D1D5DB; flex: 0 0 1px; }
     .xref-side { flex: 1; padding: 0 18px; }

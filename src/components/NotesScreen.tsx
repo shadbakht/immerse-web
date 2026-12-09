@@ -1,5 +1,6 @@
 'use client';
 
+import { PaperToggle } from './PaperToggle';
 import { useEffect, useRef, useState, useMemo } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { fetchSelectionsByUser } from '@/lib/fetchAnnotationSelections';
@@ -592,6 +593,7 @@ export default function NotesScreen({ userId, onOpenBook, onOpenLibrary }: Notes
               </button>
               {showExportMenu && (
                 <div className="absolute end-0 top-full mt-1 bg-white dark:bg-[#1B2A38] rounded-xl shadow-lg border border-gray-200 dark:border-[#2D4050] z-20 min-w-[200px]">
+                  <PaperToggle />
                   <div className="py-1">
                     {([
                       { label: 'PDF',                 format: 'pdf'      },

@@ -1,5 +1,6 @@
 'use client';
 
+import { PaperToggle } from './PaperToggle';
 import { useEffect, useState, useMemo, useRef, useCallback } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { fetchSelectionsByUser } from '@/lib/fetchAnnotationSelections';
@@ -883,6 +884,7 @@ export default function TagsScreen({ userId, onOpenBook, onOpenLibrary }: TagsSc
                       </div>
                     ))}
                   </div>
+                  <PaperToggle />
                   <div className="py-1">
                     {([
                       { label: 'PDF',                 format: 'pdf'      },
