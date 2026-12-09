@@ -109,56 +109,71 @@ export function docPageProps(p: Paper = currentPaper()) {
 }
 
 // ─── Print layout for the browser "print to PDF" exports ─────────────────────
-// The popup prints with @page margin 0: any non-zero @page margin makes Chrome add
-// its own header/footer lines (title, date, URL, page number). The 1.75cm margins
-// are drawn instead by a table whose thead/tfoot spacers repeat on every page —
-// which Chrome only does BETWEEN rows, so a script (below) turns each top-level
-// block into its own row. The "Made with" line lives in the tfoot (a fixed element
-// is positioned against the popup window, not the page), and a filler row pushes
-// it to the bottom of a short page.
+// Every printed page is an explicit box of the paper's size, with its own 1.75cm margins and
+// its own "Made with" footer, filled by the script below. The popup prints with @page margin 0
+// (any other value makes browsers add their own header/footer lines). Table head/foot rows were
+// tried first and fail: Safari does not repeat them on later pages.
 
 /** CSS to append after a document's own styles. */
 export function printPageCss(): string {
+  const h = currentPaper().css === 'A4' ? '296.5mm' : '10.97in';
   return `
     @page { size: ${currentPaper().css}; margin: 0; }
-    table.sheet { width: 100%; border-collapse: collapse; }
-    table.sheet > thead > tr > td, table.sheet > tbody > tr > td, table.sheet > tfoot > tr > td { padding: 0; }
-    .sheet-gap { height: 0; }
-    .sheet-foot { display: flex; align-items: flex-end; justify-content: center; box-sizing: border-box;
-                  height: 1.75cm; padding-bottom: 0.7cm; font-size: 10px; line-height: 1;
-                  color: #9CA3AF; font-style: italic; }
-    @media print {
-      html, body { height: 100%; }
-      body { margin: 0; padding: 0 1.75cm; max-width: none; }
-      table.sheet { height: calc(100% - 2px); }
-      .sheet-gap { height: 1.75cm; }
-      table.sheet.new-page { page-break-before: always; break-before: page; }
-    }`;
+    html, body { margin: 0 !important; padding: 0 !important; max-width: none !important; }
+    .pg { box-sizing: border-box; position: relative; width: 100%; height: ${h}; padding: 1.75cm 1.75cm 0;
+          overflow: hidden; page-break-after: always; break-after: page; }
+    .pg:last-child { page-break-after: auto; break-after: auto; }
+    .pg-in { height: calc(100% - 1.75cm); }
+    .pg-in > :first-child { margin-top: 0 !important; }
+    .pg .new-page { page-break-before: auto; break-before: auto; margin-top: 0; }
+    .pg-foot { position: absolute; left: 0; right: 0; bottom: 0; height: 1.75cm; box-sizing: border-box;
+               display: flex; align-items: flex-end; justify-content: center; padding-bottom: 0.7cm;
+               font-size: 10px; line-height: 1; color: #9CA3AF; font-style: italic; }
+    @media screen { .pg { margin: 0 auto 16px; box-shadow: 0 0 0 1px #E5E7EB; background: #fff; } }`;
 }
 
-/** Wraps content in a table whose head/foot spacers give every printed page its margins.
- *  newPage starts this table on a fresh page (a tradition pair after the first). */
-export function sheetTable(inner: string, newPage = false): string {
-  return `<table class="sheet${newPage ? ' new-page' : ''}">` +
-    `<thead><tr><td><div class="sheet-gap"></div></td></tr></thead>` +
-    `<tbody><tr><td>${inner}</td></tr></tbody>` +
-    `<tfoot><tr><td><div class="sheet-foot">Made with Immerse Research</div></td></tr></tfoot></table>`;
+/** Marks a document section. The script below lays the sections out onto pages, each starting
+ *  on a fresh page. (newPage is kept for callers; every section after the first starts a page.) */
+export function sheetTable(inner: string, _newPage = false): string {
+  return `<div class="sheet-src">${inner}</div>`;
 }
 
-/** Inline script, placed at the end of <body>: splits each sheet's content into one row per
- *  block (a heading stays with the block after it) and adds the filler row. */
+/** Inline script, placed at the end of <body>: packs each section's blocks (a heading stays with
+ *  the block after it) into page boxes, moving a block to a new page when it would overflow. */
 export const SHEET_ROWS_SCRIPT = `<script>
-document.querySelectorAll('table.sheet > tbody > tr > td').forEach(function (td) {
-  var tb = td.parentNode.parentNode, kids = Array.prototype.slice.call(td.children), cell = null;
-  tb.innerHTML = '';
-  kids.forEach(function (k) {
-    var heading = k.matches('h1,h2,h3,.pair-h,.tag-heading,.book-h');
-    if (!cell) { var tr = document.createElement('tr'); cell = document.createElement('td'); tr.appendChild(cell); tb.appendChild(tr); }
-    cell.appendChild(k);
-    if (!heading) cell = null;
+(function () {
+  var srcs = Array.prototype.slice.call(document.querySelectorAll('.sheet-src'));
+  if (!srcs.length) return;
+  var out = document.createElement('div');
+  srcs[0].parentNode.insertBefore(out, srcs[0]);
+  function newPage() {
+    var d = document.createElement('div'); d.className = 'pg';
+    var i = document.createElement('div'); i.className = 'pg-in';
+    var f = document.createElement('div'); f.className = 'pg-foot'; f.textContent = 'Made with Immerse Research';
+    d.appendChild(i); d.appendChild(f); out.appendChild(d);
+    return i;
+  }
+  srcs.forEach(function (src) {
+    var units = [], cur = null;
+    Array.prototype.slice.call(src.children).forEach(function (k) {
+      var heading = k.matches('h1,h2,h3,.pair-h,.tag-heading,.book-h');
+      if (!cur) cur = [];
+      cur.push(k);
+      if (!heading) { units.push(cur); cur = null; }
+    });
+    if (cur) units.push(cur);
+    var page = newPage();
+    units.forEach(function (u) {
+      u.forEach(function (k) { page.appendChild(k); });
+      if (page.scrollHeight > page.clientHeight + 1 && page.children.length > u.length) {
+        u.forEach(function (k) { page.removeChild(k); });
+        page = newPage();
+        u.forEach(function (k) { page.appendChild(k); });
+      }
+    });
+    src.parentNode.removeChild(src);
   });
-  var fill = document.createElement('tr'); fill.style.height = '100%'; fill.appendChild(document.createElement('td')); tb.appendChild(fill);
-});
+})();
 </script>`;
 
 // ─── Word defaults ───────────────────────────────────────────────────────────
