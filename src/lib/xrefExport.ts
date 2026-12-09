@@ -1,14 +1,14 @@
 'use client';
 
 import {
-  AlignmentType, BorderStyle, Document, Footer, Packer, Paragraph, TextRun,
-  Table, TableCell, TableRow, WidthType,
+  AlignmentType, BorderStyle, Document, Packer, Paragraph, TextRun,
+  Table, TableCell, TableLayoutType, TableRow, WidthType,
 } from 'docx';
 import { groupXrefsByPair } from './xrefGrouping';
 import { exportTranslator } from './tagExport';
 import {
   escapeHtml, citationInParens, citationBare, csvField, triggerDownload, safeFilename, depthHeading,
-  DOC_PRIMARY, DOC_BODY, DOC_MUTED, DOC_FAINT, DOC_DIVIDER, currentPaper, docPageProps, printPageCss, sheetTable, PRINT_FOOTER_HTML,
+  DOC_PRIMARY, DOC_BODY, DOC_MUTED, DOC_FAINT, DOC_DIVIDER, currentPaper, docPageProps, printPageCss, sheetTable, SHEET_ROWS_SCRIPT, docStyles, madeWithFooter, docContentWidth,
 } from './exportShared';
 
 export interface XRefExportSide {
@@ -47,7 +47,7 @@ const DIVIDER   = { style: BorderStyle.SINGLE, size: 6, color: DOC_DIVIDER } as 
 function entryTable(row: XRefExportRow): Table {
   const cell = (side: XRefExportSide, isRight: boolean) =>
     new TableCell({
-      width: { size: 50, type: WidthType.PERCENTAGE },
+      width: { size: Math.floor(docContentWidth() / 2), type: WidthType.DXA },
       margins: { top: 60, bottom: 60, left: isRight ? 180 : 0, right: isRight ? 0 : 180 },
       borders: {
         top: NO_BORDER, bottom: NO_BORDER,
@@ -67,7 +67,11 @@ function entryTable(row: XRefExportRow): Table {
       ],
     });
   return new Table({
-    width: { size: 100, type: WidthType.PERCENTAGE },
+    // Explicit twip widths: the percentage form leaves the column grid at ~100 twips each,
+    // which Pages (and some Word versions) read literally — squeezing the quotes into slivers.
+    width: { size: docContentWidth() - (docContentWidth() % 2), type: WidthType.DXA },
+    columnWidths: [Math.floor(docContentWidth() / 2), Math.floor(docContentWidth() / 2)],
+    layout: TableLayoutType.FIXED,
     borders: {
       top: NO_BORDER, bottom: NO_BORDER, left: NO_BORDER, right: NO_BORDER,
       insideHorizontal: NO_BORDER, insideVertical: NO_BORDER,
@@ -102,13 +106,8 @@ export async function exportAsDocx(rows: XRefExportRow[]): Promise<void> {
       children.push(new Paragraph({ text: '', spacing: { after: 200 } }));
     }
   }
-  const footer = new Footer({
-    children: [new Paragraph({
-      alignment: AlignmentType.CENTER,
-      children: [new TextRun({ text: 'Made with Immerse Research', size: 20, italics: true, color: DOC_FAINT })],
-    })],
-  });
-  const doc = new Document({ sections: [{ properties: docPageProps(), footers: { default: footer }, children }] });
+  const footer = madeWithFooter();
+  const doc = new Document({ styles: docStyles(), sections: [{ properties: docPageProps(), footers: { default: footer }, children }] });
   const buffer = await Packer.toBuffer(doc);
   triggerDownload(
     new Blob([new Uint8Array(buffer)], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }),
@@ -164,7 +163,7 @@ export async function exportAsPdf(rows: XRefExportRow[]): Promise<void> {
   </style>
 </head>
 <body>${body}
-  ${PRINT_FOOTER_HTML}
+  ${SHEET_ROWS_SCRIPT}
 </body>
 </html>`;
   const win = window.open('', '_blank');

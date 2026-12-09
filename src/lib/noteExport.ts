@@ -12,7 +12,7 @@ import {
 import { exportTranslator } from './tagExport';
 import {
   escapeHtml, citationInParens, citationBare, csvField, triggerDownload, safeFilename, depthHeading,
-  DOC_PRIMARY, DOC_BODY, DOC_MUTED, DOC_FAINT, DOC_DIVIDER, currentPaper, docPageProps, printPageCss, sheetTable, PRINT_FOOTER_HTML,
+  DOC_PRIMARY, DOC_BODY, DOC_MUTED, DOC_FAINT, DOC_DIVIDER, currentPaper, docPageProps, printPageCss, sheetTable, SHEET_ROWS_SCRIPT, docStyles, madeWithFooter, docContentWidth,
 } from './exportShared';
 import { groupNotesByBook, type NoteShareEntry } from './noteShare';
 
@@ -73,13 +73,8 @@ export async function exportAsDocx(rows: NoteExportRow[]): Promise<void> {
       }));
     }
   }
-  const footer = new Footer({
-    children: [new Paragraph({
-      alignment: AlignmentType.CENTER,
-      children: [new TextRun({ text: 'Made with Immerse Research', size: 20, italics: true, color: DOC_FAINT })],
-    })],
-  });
-  const doc = new Document({ sections: [{ properties: docPageProps(), footers: { default: footer }, children }] });
+  const footer = madeWithFooter();
+  const doc = new Document({ styles: docStyles(), sections: [{ properties: docPageProps(), footers: { default: footer }, children }] });
   const buffer = await Packer.toBuffer(doc);
   triggerDownload(
     new Blob([new Uint8Array(buffer)], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }),
@@ -122,7 +117,7 @@ export async function exportAsPdf(rows: NoteExportRow[]): Promise<void> {
   </style>
 </head>
 <body>${sheetTable(`<p class="export-title">${escapeHtml(t('notes.title'))}</p>${body}`)}
-  ${PRINT_FOOTER_HTML}
+  ${SHEET_ROWS_SCRIPT}
 </body>
 </html>`;
   const win = window.open('', '_blank');

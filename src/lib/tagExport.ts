@@ -13,7 +13,7 @@ import {
 } from 'docx';
 import {
   escapeHtml, safeFilename, citationInParens, citationBare, csvField, triggerDownload,
-  depthHeading, DOC_PRIMARY, DOC_BODY, DOC_MUTED, DOC_FAINT, currentPaper, docPageProps, printPageCss, sheetTable, PRINT_FOOTER_HTML,
+  depthHeading, DOC_PRIMARY, DOC_BODY, DOC_MUTED, DOC_FAINT, currentPaper, docPageProps, printPageCss, sheetTable, SHEET_ROWS_SCRIPT, docStyles, madeWithFooter, docContentWidth,
 } from './exportShared';
 
 // ─── Shared types (imported by TagsScreen) ────────────────────────────────────
@@ -229,16 +229,9 @@ export async function exportAsDocx(selectedTags: TagRow[], opts: ExportOptions =
     }
   }
 
-  const pageFooter = new Footer({
-    children: [
-      new Paragraph({
-        alignment: AlignmentType.CENTER,
-        children: [new TextRun({ text: 'Made with Immerse Research', size: 20, italics: true, color: DOC_FAINT })],
-      }),
-    ],
-  });
+  const pageFooter = madeWithFooter();
 
-  const doc = new Document({ sections: [{ properties: docPageProps(), footers: { default: pageFooter }, children }] });
+  const doc = new Document({ styles: docStyles(), sections: [{ properties: docPageProps(), footers: { default: pageFooter }, children }] });
   const buffer = await Packer.toBuffer(doc);
   const blob = new Blob([new Uint8Array(buffer)], {
     type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
@@ -308,7 +301,7 @@ export async function exportAsPdf(selectedTags: TagRow[], opts: ExportOptions = 
   </style>
 </head>
 <body>${sheetTable(body)}
-  ${PRINT_FOOTER_HTML}
+  ${SHEET_ROWS_SCRIPT}
 </body>
 </html>`;
 
