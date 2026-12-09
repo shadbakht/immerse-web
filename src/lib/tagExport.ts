@@ -183,10 +183,11 @@ export async function exportAsDocx(selectedTags: TagRow[], opts: ExportOptions =
       children.push(
         new Paragraph({
           children: [
-            new TextRun({ text: '”', size: 22, color: DOC_BODY }),
+            new TextRun({ text: '“', size: 22, color: DOC_BODY }),
             new TextRun({ text: sel.snapshot_text, size: 22, color: DOC_BODY }),
             new TextRun({ text: '”', size: 22, color: DOC_BODY }),
           ],
+          style:     'ExportQuote',
           alignment: AlignmentType.BOTH,
           indent:    D > 0 ? { left: dI } : undefined,
           spacing:   { before: 160, after: 0 },
@@ -196,9 +197,10 @@ export async function exportAsDocx(selectedTags: TagRow[], opts: ExportOptions =
       children.push(
         new Paragraph({
           children: [new TextRun({ text: cit, size: 18, italics: true, color: DOC_MUTED })],
+          style:     'ExportCitation',
           alignment: AlignmentType.RIGHT,
           indent:    D > 0 ? { left: dI } : undefined,
-          spacing:   { after: hasExtra ? 80 : 300 },
+          spacing:   { before: 0, after: hasExtra ? 80 : 300 },
         }),
       );
 

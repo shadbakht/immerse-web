@@ -119,6 +119,23 @@ describe('exportAsDocx — Word heading outline levels', () => {
   });
 });
 
+describe('exportAsDocx — quote and citation paragraphs', () => {
+  it('opens each quote with a LEFT curly quote and closes it with a RIGHT one', async () => {
+    const xml = await docXmlOf([tagAtDepth(0, 0)]);
+    const runs = [...xml.matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/g)].map(m => m[1]);
+    const i = runs.indexOf('quote text');
+    expect(runs[i - 1]).toBe('\u201c');
+    expect(runs[i + 1]).toBe('\u201d');
+  });
+
+  it('puts the quote and citation in named styles, citation right-aligned with no space before', async () => {
+    const xml = await docXmlOf([tagAtDepth(0, 0)]);
+    expect(xml).toContain('<w:pStyle w:val="ExportQuote"/>');
+    expect(xml).toMatch(/<w:pStyle w:val="ExportCitation"\/>[\s\S]*?<w:jc w:val="right"\/>/);
+    expect(xml).toMatch(/<w:pStyle w:val="ExportCitation"\/><w:spacing w:after="300" w:before="0"/);
+  });
+});
+
 describe('hasSubTags', () => {
   const row = (id: string, parent_id: string | null) =>
     ({ id, name: id, parent_id, depth: parent_id ? 1 : 0, sort_order: 0, created_at: '', visibility: 'private', selections: [] });

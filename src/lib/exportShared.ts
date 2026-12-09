@@ -171,6 +171,12 @@ export function docStyles() {
     paragraphStyles: [
       { id: 'Normal', name: 'Normal', quickFormat: true },
       { id: 'Footer', name: 'footer', basedOn: 'Normal', quickFormat: true, paragraph: { alignment: AlignmentType.CENTER } },
+      // Named styles for the quote / citation pairs, so Pages (which is stricter than Word about
+      // direct formatting) gets alignment and spacing from the style as well.
+      { id: 'ExportQuote', name: 'Export Quote', basedOn: 'Normal', quickFormat: true,
+        paragraph: { alignment: AlignmentType.BOTH, spacing: { before: 160, after: 0 } } },
+      { id: 'ExportCitation', name: 'Export Citation', basedOn: 'Normal', quickFormat: true,
+        paragraph: { alignment: AlignmentType.RIGHT, spacing: { before: 0, after: 300 } } },
     ],
   };
 }
