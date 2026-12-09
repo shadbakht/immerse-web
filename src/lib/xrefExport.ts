@@ -42,6 +42,7 @@ function grouped(rows: XRefExportRow[]) {
 }
 
 const NO_BORDER = { style: BorderStyle.NONE, size: 0, color: 'auto' } as const;
+const DIVIDER   = { style: BorderStyle.SINGLE, size: 6, color: DOC_DIVIDER } as const;
 
 function entryTable(row: XRefExportRow): Table {
   const cell = (side: XRefExportSide, isRight: boolean) =>
@@ -49,8 +50,11 @@ function entryTable(row: XRefExportRow): Table {
       width: { size: 50, type: WidthType.PERCENTAGE },
       margins: { top: 60, bottom: 60, left: isRight ? 180 : 0, right: isRight ? 0 : 180 },
       borders: {
-        top: NO_BORDER, bottom: NO_BORDER, right: NO_BORDER,
-        left: isRight ? { style: BorderStyle.SINGLE, size: 4, color: DOC_DIVIDER } : NO_BORDER,
+        top: NO_BORDER, bottom: NO_BORDER,
+        // The divider is stated on BOTH sides of the shared edge: a 'none' on one
+        // cell next to a line on the other leaves Word free to drop the line.
+        left:  isRight  ? DIVIDER : NO_BORDER,
+        right: !isRight ? DIVIDER : NO_BORDER,
       },
       children: [
         new Paragraph({
