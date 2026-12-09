@@ -5,6 +5,7 @@ import { createClient } from './supabase/client';
 import { getStoredUiLanguage } from './language';
 import {
   AlignmentType,
+  BorderStyle,
   Document,
   Footer,
   Packer,
@@ -13,7 +14,7 @@ import {
 } from 'docx';
 import {
   escapeHtml, safeFilename, citationInParens, citationBare, csvField, triggerDownload,
-  depthHeading, DOC_PRIMARY, DOC_BODY, DOC_MUTED, DOC_FAINT, currentPaper, docPageProps, printPageCss, sheetTable, SHEET_ROWS_SCRIPT, docStyles, madeWithFooter, docContentWidth,
+  depthHeading, DOC_PRIMARY, DOC_BODY, DOC_MUTED, DOC_FAINT, DOC_DIVIDER, currentPaper, docPageProps, printPageCss, sheetTable, SHEET_ROWS_SCRIPT, docStyles, madeWithFooter, docContentWidth,
 } from './exportShared';
 
 // ─── Shared types (imported by TagsScreen) ────────────────────────────────────
@@ -61,6 +62,11 @@ function exportBaseName(selectedTags: TagRow[]): string {
  *  heading only — never with "No passages tagged" under it. */
 export function hasSubTags(tags: TagRow[], tag: TagRow): boolean {
   return tags.some(o => o.parent_id === tag.id);
+}
+
+/** A compilation in its own right: nothing else in the export is its parent. Each one starts a new page. */
+export function isRootTag(tags: TagRow[], tag: TagRow): boolean {
+  return !tags.some(o => o.id === tag.parent_id);
 }
 
 // ─── Enrich with notes + full selection offsets from Supabase ─────────────────
@@ -146,18 +152,22 @@ export async function exportAsDocx(selectedTags: TagRow[], opts: ExportOptions =
   const { notesBySelId, xrefsBySel } = await fetchEnrichedData(allSelIds, opts);
 
   const children: Paragraph[] = [];
+  let rootsSeen = 0;
 
   for (const tag of selectedTags) {
     const D   = tag.depth ?? 0;
     const dI  = D * 360;                              // indent in twips (0.25 in per level)
     const hSz = D === 0 ? 48 : D === 1 ? 36 : 28;   // 24 / 18 / 14 pt
+    const newPage = isRootTag(selectedTags, tag) && rootsSeen++ > 0;   // each compilation starts a page
 
     children.push(
       new Paragraph({
         heading: depthHeading(D),
         children: [new TextRun({ text: tag.name, size: hSz, color: DOC_PRIMARY })],
         indent:  D > 0 ? { left: dI } : undefined,
-        spacing: { before: D === 0 ? 600 : 400, after: 160 },
+        pageBreakBefore: newPage,
+        spacing: { before: newPage ? 0 : D === 0 ? 600 : 400, after: 160 },
+        border:  { bottom: { style: BorderStyle.SINGLE, size: 4, color: DOC_DIVIDER, space: 4 } },
       }),
     );
 
@@ -249,8 +259,10 @@ export async function exportAsPdf(selectedTags: TagRow[], opts: ExportOptions = 
   const { notesBySelId, xrefsBySel } = await fetchEnrichedData(allSelIds, opts);
 
   let body = '';
+  const sheets: string[] = [];          // one printed table per compilation → each starts a page
 
   for (const tag of selectedTags) {
+    if (isRootTag(selectedTags, tag) && body) { sheets.push(body); body = ''; }
     body += `\n  <h2 class="tag-heading">${escapeHtml(tag.name)}</h2>`;
 
     if (tag.selections.length === 0) {
@@ -302,7 +314,7 @@ export async function exportAsPdf(selectedTags: TagRow[], opts: ExportOptions = 
     ${printPageCss()}
   </style>
 </head>
-<body>${sheetTable(body)}
+<body>${[...sheets, body].map((b, i) => sheetTable(b, i > 0)).join('')}
   ${SHEET_ROWS_SCRIPT}
 </body>
 </html>`;
