@@ -456,8 +456,8 @@ export default function TagsScreen({ userId, onOpenBook, onOpenLibrary }: TagsSc
   const [openTagIds, setOpenTagIds] = useState<Set<string>>(new Set());
   const [showExportMenu, setShowExportMenu] = useState(false);
   const [exporting, setExporting] = useState(false);
-  const [includeNotes, setIncludeNotes] = useState(true);
-  const [includeXrefs, setIncludeXrefs] = useState(true);
+  const [includeNotes, setIncludeNotes] = useState(false);
+  const [includeXrefs, setIncludeXrefs] = useState(false);
   const [selIdsWithNotes, setSelIdsWithNotes] = useState<Set<string>>(new Set());
   const [selIdsWithXrefs, setSelIdsWithXrefs] = useState<Set<string>>(new Set());
   const exportMenuRef = useRef<HTMLDivElement>(null);

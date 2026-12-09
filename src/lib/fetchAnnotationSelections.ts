@@ -34,6 +34,22 @@ export async function fetchSelectionsByUser(userId: string): Promise<Record<stri
     .from('selections')
     .select('id, snapshot_text, passage_id, book_local_id')
     .eq('user_id', userId);
+  return assembleSelInfo(selData as any[] | null, userId);
+}
+
+/** The same SelInfo (text + citation) for specific selection ids, e.g. the far end of a cross-reference. */
+export async function fetchSelectionsByIds(ids: string[], userId: string): Promise<Record<string, SelInfo>> {
+  if (!ids.length) return {};
+  const supabase = createClient();
+  const { data: selData } = await supabase
+    .from('selections')
+    .select('id, snapshot_text, passage_id, book_local_id')
+    .in('id', ids);
+  return assembleSelInfo(selData as any[] | null, userId);
+}
+
+async function assembleSelInfo(selData: any[] | null, userId: string): Promise<Record<string, SelInfo>> {
+  const supabase = createClient();
   if (!selData?.length) return {};
 
   // 2. Fetch passage metadata for those passage IDs

@@ -1,7 +1,7 @@
 'use client';
 
 import {
-  AlignmentType, BorderStyle, Document, Packer, Paragraph, TextRun,
+  AlignmentType, BorderStyle, Document, PageBreak, Packer, Paragraph, TextRun,
   Table, TableCell, TableLayoutType, TableRow, WidthType,
 } from 'docx';
 import { groupXrefsByPair } from './xrefGrouping';
@@ -111,8 +111,8 @@ export function xrefDocxChildren(rows: XRefExportRow[], afterOtherContent = fals
   const t = exportTranslator();
   const children: (Paragraph | Table)[] = [
     new Paragraph({
-      pageBreakBefore: afterOtherContent,
-      children: [new TextRun({ text: t('xrefs.title'), size: 22, color: DOC_FAINT })],
+      // An explicit break character: Pages ignores pageBreakBefore on some paragraphs.
+      children: [...(afterOtherContent ? [new PageBreak()] : []), new TextRun({ text: t('xrefs.title'), size: 22, color: DOC_FAINT })],
       spacing: { after: 400 },
     }),
   ];

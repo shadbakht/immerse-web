@@ -3,6 +3,7 @@
 import { translate, type TranslationKey, type TranslateVars } from '@immerse/i18n';
 import { createClient } from './supabase/client';
 import { getStoredUiLanguage } from './language';
+import { fetchSelectionsByIds } from './fetchAnnotationSelections';
 import {
   AlignmentType,
   BorderStyle,
@@ -125,15 +126,17 @@ async function fetchEnrichedData(selIds: string[], opts: ExportOptions): Promise
           const all = [...(ra ?? []), ...(rb ?? [])].filter(x => { if (seen.has(x.id)) return false; seen.add(x.id); return true; });
           // Fetch snapshot texts for the "other" side
           const otherIds = [...new Set(all.map(x => queryIdSet.has(x.selection_a_id) ? x.selection_b_id : x.selection_a_id).filter(id => !queryIdSet.has(id)))];
-          const otherSnaps: Record<string, string> = {};
+          // The far passage's own citation is what a cross-reference shows in an export.
+          const otherInfo: Record<string, { citation: string; snapshot_text: string }> = {};
           if (otherIds.length) {
-            const { data: others } = await supabase.from('selections').select('id, snapshot_text').in('id', otherIds);
-            for (const s of (others ?? []) as any[]) otherSnaps[s.id] = s.snapshot_text ?? '';
+            const { data: sess } = await supabase.auth.getSession();
+            Object.assign(otherInfo, await fetchSelectionsByIds(otherIds, sess.session?.user.id ?? ''));
           }
           return all.map(x => {
             const myId    = queryIdSet.has(x.selection_a_id) ? x.selection_a_id : x.selection_b_id;
             const otherId = myId === x.selection_a_id ? x.selection_b_id : x.selection_a_id;
-            const display = x.label || `"${(otherSnaps[otherId] ?? '').slice(0, 80)}${(otherSnaps[otherId] ?? '').length > 80 ? '…' : ''}"`;
+            const snap = otherInfo[otherId]?.snapshot_text ?? '';
+            const display = citationBare(otherInfo[otherId]?.citation ?? '') || `"${snap.slice(0, 80)}${snap.length > 80 ? '…' : ''}"`;
             return { myId, display };
           });
         })()
@@ -258,7 +261,7 @@ export async function exportAsDocx(selectedTags: TagRow[], opts: ExportOptions =
         children.push(
           new Paragraph({
             children: [
-              new TextRun({ text: '↔  ', size: 20, color: DOC_PRIMARY }),
+              new TextRun({ text: '◇  ', size: 20, color: DOC_PRIMARY }),
               new TextRun({ text: xref, size: 20, italics: true, color: DOC_MUTED }),
             ],
             indent:  { left: dI + 432, hanging: 216 },
@@ -316,7 +319,7 @@ export async function exportAsPdf(selectedTags: TagRow[], opts: ExportOptions = 
         body += `\n    <p class="note">•  ${escapeHtml(note)}</p>`;
       }
       for (const xref of xrefs) {
-        body += `\n    <p class="xref">↔  ${escapeHtml(xref)}</p>`;
+        body += `\n    <p class="xref">◇  ${escapeHtml(xref)}</p>`;
       }
       body += `\n  </div>`;
     }
