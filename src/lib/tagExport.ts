@@ -261,8 +261,8 @@ export async function exportAsDocx(selectedTags: TagRow[], opts: ExportOptions =
         children.push(
           new Paragraph({
             children: [
-              new TextRun({ text: `◇  ${t('export.seeAlso')} `, size: 20, color: DOC_PRIMARY }),
-              new TextRun({ text: xref, size: 20, italics: true, color: DOC_MUTED }),
+              new TextRun({ text: `◇  ${t('export.seeAlso')} `, size: 20, italics: true, color: DOC_BODY }),
+              new TextRun({ text: xref, size: 20, italics: true, color: DOC_BODY }),
             ],
             indent:  { left: dI + 432, hanging: 216 },
             spacing: { after: xi === xrefs.length - 1 ? 300 : 80 },
@@ -341,7 +341,7 @@ export async function exportAsPdf(selectedTags: TagRow[], opts: ExportOptions = 
     .quote { margin: 0; text-align: justify; }
     .citation { margin: 0; text-align: right; font-size: 11px; color: #6B7280; font-style: italic; }
     .note { margin: 6px 0 3px; font-size: 13px; padding-left: 20px; text-indent: -12px; }
-    .xref { margin: 4px 0 3px; font-size: 12px; color: #1B6B7B; font-style: italic; padding-left: 20px; text-indent: -14px; }
+    .xref { margin: 4px 0 3px; font-size: 12px; color: #1C2B35; font-style: italic; padding-left: 20px; text-indent: -14px; }
     .empty { font-style: italic; color: #9CA3AF; font-size: 13px; }
     ${extra?.css ?? ''}
     ${printPageCss()}
