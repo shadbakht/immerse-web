@@ -12,7 +12,7 @@ import {
 import { exportTranslator } from './tagExport';
 import {
   escapeHtml, citationInParens, citationBare, csvField, triggerDownload, safeFilename, depthHeading,
-  DOC_PRIMARY, DOC_BODY, DOC_MUTED, DOC_FAINT, DOC_DIVIDER,
+  DOC_PRIMARY, DOC_BODY, DOC_MUTED, DOC_FAINT, DOC_DIVIDER, currentPaper, docPageProps,
 } from './exportShared';
 import { groupNotesByBook, type NoteShareEntry } from './noteShare';
 
@@ -79,7 +79,7 @@ export async function exportAsDocx(rows: NoteExportRow[]): Promise<void> {
       children: [new TextRun({ text: 'Made with Immerse Research', size: 20, italics: true, color: DOC_FAINT })],
     })],
   });
-  const doc = new Document({ sections: [{ footers: { default: footer }, children }] });
+  const doc = new Document({ sections: [{ properties: docPageProps(), footers: { default: footer }, children }] });
   const buffer = await Packer.toBuffer(doc);
   triggerDownload(
     new Blob([new Uint8Array(buffer)], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }),
@@ -106,7 +106,7 @@ export async function exportAsPdf(rows: NoteExportRow[]): Promise<void> {
   <meta charset="utf-8"/>
   <title>${escapeHtml(fileBase(t))}</title>
   <style>
-    @page { size: letter; margin: 1in; }
+    @page { size: ${currentPaper().css}; margin: 1in; }
     body { font-family: Georgia, 'Times New Roman', serif; margin: 0 auto; padding: 40px 36px;
            line-height: 1.7; color: #1C2B35; font-size: 14px; max-width: 720px; orphans: 2; widows: 2; }
     .export-title { font-size: 11px; color: #9CA3AF; margin: 0 0 34px; }

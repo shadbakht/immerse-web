@@ -56,3 +56,39 @@ const DEPTH_HEADING = [
 export function depthHeading(depth: number): (typeof DEPTH_HEADING)[number] {
   return DEPTH_HEADING[Math.min(Math.max(depth, 0), DEPTH_HEADING.length - 1)];
 }
+
+// ─── Paper size: US Letter where it is the norm, A4 everywhere else ───────────
+export interface Paper {
+  css:     'letter' | 'A4';
+  twipW:   number; twipH: number;   // Word (1/20 pt)
+  ptW:     number; ptH:   number;   // PDF points
+}
+const LETTER: Paper = { css: 'letter', twipW: 12240, twipH: 15840, ptW: 612,    ptH: 792 };
+const A4:     Paper = { css: 'A4',     twipW: 11906, twipH: 16838, ptW: 595.28, ptH: 841.89 };
+// Countries whose default paper is US Letter; the rest of the world uses A4.
+const LETTER_REGIONS = new Set(['US', 'CA', 'MX', 'CO', 'VE', 'CL', 'PH', 'PR', 'GU', 'CR', 'DO', 'GT', 'PA', 'SV', 'BZ', 'NI']);
+
+/** Region ("US", "DE", …) from a locale tag like "en-US" / "de_DE"; undefined when it has none. */
+export function regionOfLocale(locale?: string | null): string | undefined {
+  return locale?.match(/[-_]([A-Za-z]{2})(?:[-_]|$)/)?.[1]?.toUpperCase();
+}
+
+/** Paper for a region. No region known ("en" alone) keeps the long-standing Letter default. */
+export function paperForRegion(region?: string): Paper {
+  return !region || LETTER_REGIONS.has(region) ? LETTER : A4;
+}
+
+/** Paper for this device / browser, from its locale's region. */
+export function currentPaper(): Paper {
+  let locale: string | undefined;
+  try {
+    locale = (typeof navigator !== 'undefined' && navigator.languages?.[0])
+      || Intl.DateTimeFormat().resolvedOptions().locale;
+  } catch { /* no Intl: default */ }
+  return paperForRegion(regionOfLocale(locale));
+}
+
+/** Word section properties: the paper size at 1in margins. */
+export function docPageProps(p: Paper = currentPaper()) {
+  return { page: { size: { width: p.twipW, height: p.twipH }, margin: { top: 1440, right: 1440, bottom: 1440, left: 1440 } } };
+}
