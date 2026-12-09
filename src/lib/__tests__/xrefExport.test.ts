@@ -79,8 +79,8 @@ describe('web xrefExport', () => {
     expect(md).toContain('> "unity quote"');
   });
 
-  it('filename is "<title> <date>.<ext>"', async () => {
+  it('filename is "Cross Reference - <first xref name>.<ext>"', async () => {
     await exportAsCsv(rows());
-    expect(capturedName).toMatch(/^Cross-References \d{4}-\d{2}-\d{2}\.csv$/);
+    expect(capturedName).toMatch(/^Cross Reference - Love\.csv$/);
   });
 });

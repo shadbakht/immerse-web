@@ -26,8 +26,10 @@ export interface XRefExportRow {
   b: XRefExportSide;
 }
 
-function fileBase(t: (k: any) => string): string {
-  return safeFilename(`${t('xrefs.title')} ${new Date().toISOString().slice(0, 10)}`);
+/** "Cross Reference - <name of the first cross-reference exported>" (no extension). */
+function fileBase(rows: XRefExportRow[]): string {
+  const first = grouped(rows)[0]?.items[0]?.label?.trim();
+  return safeFilename(first ? `Cross Reference - ${first}` : 'Cross Reference').slice(0, 100).trim();
 }
 
 function grouped(rows: XRefExportRow[]) {
@@ -78,11 +80,13 @@ export async function exportAsDocx(rows: XRefExportRow[]): Promise<void> {
       spacing: { after: 400 },
     }),
   ];
-  for (const pair of grouped(rows)) {
+  for (const [pairIdx, pair] of grouped(rows).entries()) {
     children.push(new Paragraph({
       heading: depthHeading(0),
+      alignment: AlignmentType.CENTER,
+      pageBreakBefore: pairIdx > 0,
       children: [new TextRun({ text: pair.pairName, size: 40, color: DOC_PRIMARY })],
-      spacing: { before: 500, after: 200 },
+      spacing: { before: pairIdx > 0 ? 0 : 500, after: 200 },
       border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: DOC_DIVIDER, space: 4 } },
     }));
     for (const row of pair.items) {
@@ -104,17 +108,17 @@ export async function exportAsDocx(rows: XRefExportRow[]): Promise<void> {
   const buffer = await Packer.toBuffer(doc);
   triggerDownload(
     new Blob([new Uint8Array(buffer)], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }),
-    `${fileBase(t)}.docx`,
+    `${fileBase(rows)}.docx`,
   );
 }
 
 export async function exportAsPdf(rows: XRefExportRow[]): Promise<void> {
   const t = exportTranslator();
   let body = '';
-  for (const pair of grouped(rows)) {
-    body += `\n  <h2 class="pair-h">${escapeHtml(pair.pairName)}</h2>`;
-    for (const row of pair.items) {
-      body += `\n  <div class="xref-block">`;
+  for (const [pairIdx, pair] of grouped(rows).entries()) {
+    body += `\n  <h2 class="pair-h${pairIdx > 0 ? ' new-page' : ''}">${escapeHtml(pair.pairName)}</h2>`;
+    for (const [rowIdx, row] of pair.items.entries()) {
+      body += `\n  <div class="xref-block${rowIdx === 0 ? ' first' : ''}">`;
       if (row.label) body += `\n    <p class="xref-label">${escapeHtml(row.label)}</p>`;
       body += `\n    <div class="xref-row">` +
         `\n      <div class="xref-side"><p class="quote">“${escapeHtml(row.a.snapshotText)}”</p>` +
@@ -129,17 +133,20 @@ export async function exportAsPdf(rows: XRefExportRow[]): Promise<void> {
 <html>
 <head>
   <meta charset="utf-8"/>
-  <title>${escapeHtml(fileBase(t))}</title>
+  <title>${escapeHtml(fileBase(rows))}</title>
   <style>
     @page { size: letter; margin: 1in; }
     body { font-family: Georgia, 'Times New Roman', serif; margin: 0 auto; padding: 40px 36px;
            line-height: 1.7; color: #1C2B35; font-size: 14px; max-width: 720px; orphans: 2; widows: 2; }
     .export-title { font-size: 11px; color: #9CA3AF; margin: 0 0 34px; }
-    .pair-h { font-size: 20px; color: #1B6B7B; font-weight: 400; margin: 34px 0 14px;
+    .pair-h { font-size: 20px; color: #1B6B7B; font-weight: 400; margin: 34px 0 14px; text-align: center;
               padding-bottom: 6px; border-bottom: 1px solid #E5E7EB; page-break-after: avoid; break-after: avoid; }
     .pair-h:first-of-type { margin-top: 0; }
+    .pair-h.new-page { page-break-before: always; break-before: page; margin-top: 0; }
     .xref-block { margin-bottom: 22px; page-break-inside: avoid; break-inside: avoid; }
     .xref-label { font-size: 12px; font-weight: 700; color: #1B6B7B; margin: 0 0 8px; }
+    .xref-block.first { page-break-inside: auto; break-inside: auto; }
+    .xref-block.first .xref-row { page-break-inside: auto; break-inside: auto; }
     .xref-row { display: flex; page-break-inside: avoid; break-inside: avoid; }
     .xref-rule { width: 1px; background: #D1D5DB; flex: 0 0 1px; }
     .xref-side { flex: 1; padding: 0 18px; }
@@ -147,13 +154,15 @@ export async function exportAsPdf(rows: XRefExportRow[]): Promise<void> {
     .xref-side:last-child { padding-right: 0; }
     .quote { margin: 0; text-align: justify; font-size: 13px; }
     .citation { margin: 6px 0 0; font-size: 10px; color: #6B7280; font-style: italic; }
-    .footer { text-align: center; font-size: 10px; color: #9CA3AF; font-style: italic; margin-top: 40px; }
+    .footer { position: fixed; bottom: 0; left: 0; right: 0; text-align: center; font-size: 10px;
+              line-height: 1; color: #9CA3AF; font-style: italic; }
     @media print { body { padding: 0; max-width: none; } }
+    @media screen { .footer { position: static; margin-top: 40px; } }
   </style>
 </head>
 <body>
-  <p class="export-title">${escapeHtml(t('xrefs.title'))}</p>${body}
   <p class="footer">Made with Immerse Research</p>
+  <p class="export-title">${escapeHtml(t('xrefs.title'))}</p>${body}
 </body>
 </html>`;
   const win = window.open('', '_blank');
@@ -179,7 +188,7 @@ export async function exportAsCsv(rows: XRefExportRow[]): Promise<void> {
       ].map(csvField).join(','));
     }
   }
-  triggerDownload(new Blob(['﻿' + out.join('\n')], { type: 'text/csv;charset=utf-8' }), `${fileBase(t)}.csv`);
+  triggerDownload(new Blob(['﻿' + out.join('\n')], { type: 'text/csv;charset=utf-8' }), `${fileBase(rows)}.csv`);
 }
 
 export async function exportAsMarkdown(rows: XRefExportRow[]): Promise<void> {
@@ -199,5 +208,5 @@ export async function exportAsMarkdown(rows: XRefExportRow[]): Promise<void> {
     }
   }
   lines.push('', '---', '*Made with Immerse Research*');
-  triggerDownload(new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' }), `${fileBase(t)}.md`);
+  triggerDownload(new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' }), `${fileBase(rows)}.md`);
 }
