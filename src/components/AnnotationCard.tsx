@@ -64,7 +64,7 @@ export function AnnotationCard({
   const citeRow = (citation || date) ? (
     <div className="flex items-center justify-between gap-2 mt-1.5">
       {citation
-        ? <p className="uppercase tracking-wide text-gray-400 dark:text-[#5C7A8E] truncate" style={{ fontSize: `calc(10px * ${sizeScale})` }}><Highlight text={citation} q={query} /></p>
+        ? <p className="tracking-wide text-gray-400 dark:text-[#5C7A8E] truncate" style={{ fontSize: `calc(10px * ${sizeScale})` }}><Highlight text={citation} q={query} /></p>
         : <span />}
       {date && <p className="text-gray-400 dark:text-[#5C7A8E] shrink-0" style={{ fontSize: `calc(10px * ${sizeScale})` }}>{date}</p>}
     </div>

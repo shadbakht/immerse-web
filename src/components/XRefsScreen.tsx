@@ -193,7 +193,7 @@ function XRefCard({
             <p className={`font-serif text-gray-700 dark:text-[#B8C7D6] leading-relaxed ${expanded ? '' : 'line-clamp-3'}`} style={{ fontSize: `calc(var(--quote-font-size) * ${scriptScale(side.lang)})` }}>
               "<Highlight text={side.snapshot} q={searchQuery} />"
             </p>
-            <p className="uppercase tracking-wide text-gray-400 dark:text-[#5C7A8E] leading-snug" style={{ fontSize: `calc(10px * ${scriptScale(side.lang)})` }}>
+            <p className="tracking-wide text-gray-400 dark:text-[#5C7A8E] leading-snug" style={{ fontSize: `calc(10px * ${scriptScale(side.lang)})` }}>
               <Highlight text={side.citation || side.bookTitle} q={searchQuery} />
             </p>
             {/* Synced imported books have no web reader (empty passage_id). */}

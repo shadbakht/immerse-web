@@ -43,19 +43,23 @@ function grouped(rows: XRefExportRow[]) {
 
 const NO_BORDER = { style: BorderStyle.NONE, size: 0, color: 'auto' } as const;
 const DIVIDER   = { style: BorderStyle.SINGLE, size: 6, color: DOC_DIVIDER } as const;
+// Pages ignores cell margins, so the room around the divider is two real gutter COLUMNS
+// (the rule is the right edge of the first), not padding.
+const GUTTER_W = 360;                                              // twips each side of the rule (~0.63 cm)
+const SIDE_W   = () => Math.floor((docContentWidth() - 2 * GUTTER_W) / 2);
+const gutterCell = (rule: boolean) => new TableCell({
+  width: { size: GUTTER_W, type: WidthType.DXA },
+  margins: { top: 0, bottom: 0, left: 0, right: 0 },
+  borders: { top: NO_BORDER, bottom: NO_BORDER, left: NO_BORDER, right: rule ? DIVIDER : NO_BORDER },
+  children: [new Paragraph({ children: [] })],
+});
 
 function entryTable(row: XRefExportRow): Table {
   const cell = (side: XRefExportSide, isRight: boolean) =>
     new TableCell({
-      width: { size: Math.floor(docContentWidth() / 2), type: WidthType.DXA },
-      margins: { top: 60, bottom: 60, left: isRight ? 340 : 0, right: isRight ? 0 : 280 },
-      borders: {
-        top: NO_BORDER, bottom: NO_BORDER,
-        // The divider is stated on BOTH sides of the shared edge: a 'none' on one
-        // cell next to a line on the other leaves Word free to drop the line.
-        left:  isRight  ? DIVIDER : NO_BORDER,
-        right: !isRight ? DIVIDER : NO_BORDER,
-      },
+      width: { size: SIDE_W(), type: WidthType.DXA },
+      margins: { top: 60, bottom: 60, left: 0, right: 0 },
+      borders: { top: NO_BORDER, bottom: NO_BORDER, left: NO_BORDER, right: NO_BORDER },
       children: [
         new Paragraph({
           alignment: AlignmentType.BOTH, spacing: { after: 60 },
@@ -69,14 +73,14 @@ function entryTable(row: XRefExportRow): Table {
   return new Table({
     // Explicit twip widths: the percentage form leaves the column grid at ~100 twips each,
     // which Pages (and some Word versions) read literally — squeezing the quotes into slivers.
-    width: { size: docContentWidth() - (docContentWidth() % 2), type: WidthType.DXA },
-    columnWidths: [Math.floor(docContentWidth() / 2), Math.floor(docContentWidth() / 2)],
+    width: { size: 2 * SIDE_W() + 2 * GUTTER_W, type: WidthType.DXA },
+    columnWidths: [SIDE_W(), GUTTER_W, GUTTER_W, SIDE_W()],
     layout: TableLayoutType.FIXED,
     borders: {
       top: NO_BORDER, bottom: NO_BORDER, left: NO_BORDER, right: NO_BORDER,
       insideHorizontal: NO_BORDER, insideVertical: NO_BORDER,
     },
-    rows: [new TableRow({ cantSplit: true, children: [cell(row.a, false), cell(row.b, true)] })],
+    rows: [new TableRow({ cantSplit: true, children: [cell(row.a, false), gutterCell(true), gutterCell(false), cell(row.b, true)] })],
   });
 }
 
