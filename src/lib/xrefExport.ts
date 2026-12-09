@@ -84,10 +84,34 @@ function entryTable(row: XRefExportRow): Table {
   });
 }
 
-export async function exportAsDocx(rows: XRefExportRow[]): Promise<void> {
+/** A centred xref title with a gray rule under it. A one-cell table, because Pages does not reliably
+ *  draw a paragraph's bottom border here but does draw cell borders. */
+function labelBlock(label: string): Table {
+  const none = { style: BorderStyle.NONE, size: 0, color: 'auto' } as const;
+  return new Table({
+    width: { size: docContentWidth(), type: WidthType.DXA },
+    columnWidths: [docContentWidth()],
+    layout: TableLayoutType.FIXED,
+    borders: { top: none, bottom: none, left: none, right: none, insideHorizontal: none, insideVertical: none },
+    rows: [new TableRow({ children: [new TableCell({
+      width: { size: docContentWidth(), type: WidthType.DXA },
+      margins: { top: 120, bottom: 60, left: 0, right: 0 },
+      borders: { top: none, left: none, right: none, bottom: { style: BorderStyle.SINGLE, size: 4, color: DOC_DIVIDER } },
+      children: [new Paragraph({
+        alignment: AlignmentType.CENTER,
+        children: [new TextRun({ text: label, size: 20, bold: true, color: DOC_PRIMARY })],
+      })],
+    })] })],
+  });
+}
+
+/** Word body for a set of cross-references. `afterOtherContent` puts the first pair on a fresh page
+ *  (Discover exports follow compilations in the same document). */
+export function xrefDocxChildren(rows: XRefExportRow[], afterOtherContent = false): (Paragraph | Table)[] {
   const t = exportTranslator();
   const children: (Paragraph | Table)[] = [
     new Paragraph({
+      pageBreakBefore: afterOtherContent,
       children: [new TextRun({ text: t('xrefs.title'), size: 22, color: DOC_FAINT })],
       spacing: { after: 400 },
     }),
@@ -102,16 +126,16 @@ export async function exportAsDocx(rows: XRefExportRow[]): Promise<void> {
       border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: DOC_DIVIDER, space: 4 } },
     }));
     for (const row of pair.items) {
-      if (row.label) children.push(new Paragraph({
-        children: [new TextRun({ text: row.label, size: 20, bold: true, color: DOC_PRIMARY })],
-        alignment: AlignmentType.CENTER,
-        spacing: { before: 200, after: 80 },
-        border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: DOC_DIVIDER, space: 1 } },
-      }));
+      if (row.label) children.push(labelBlock(row.label));
       children.push(entryTable(row));
       children.push(new Paragraph({ text: '', spacing: { after: 200 } }));
     }
   }
+  return children;
+}
+
+export async function exportAsDocx(rows: XRefExportRow[]): Promise<void> {
+  const children = xrefDocxChildren(rows);
   const footer = madeWithFooter();
   const doc = new Document({ styles: docStyles(), sections: [{ properties: docPageProps(), footers: { default: footer }, children }] });
   const buffer = await Packer.toBuffer(doc);
@@ -121,9 +145,10 @@ export async function exportAsDocx(rows: XRefExportRow[]): Promise<void> {
   );
 }
 
-export async function exportAsPdf(rows: XRefExportRow[]): Promise<void> {
+/** HTML sections (one per pair, each starting a page) for a set of cross-references. */
+export function xrefPdfSections(rows: XRefExportRow[]): string[] {
   const t = exportTranslator();
-  let body = '';
+  const sections: string[] = [];
   for (const [pairIdx, pair] of grouped(rows).entries()) {
     let inner = pairIdx === 0 ? `<p class="export-title">${escapeHtml(t('xrefs.title'))}</p>` : '';
     inner += `\n  <h2 class="pair-h${pairIdx > 0 ? ' new-page' : ''}">${escapeHtml(pair.pairName)}</h2>`;
@@ -138,17 +163,13 @@ export async function exportAsPdf(rows: XRefExportRow[]): Promise<void> {
         `<p class="citation">${escapeHtml(citationInParens(row.b.citation))}</p></div>` +
         `\n    </div>\n  </div>`;
     }
-    body += sheetTable(inner, pairIdx > 0);
+    sections.push(inner);
   }
-  const html = `<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8"/>
-  <title>${escapeHtml(fileBase(rows))}</title>
-  <style>
-    body { font-family: Georgia, 'Times New Roman', serif; margin: 0 auto; padding: 40px 36px;
-           line-height: 1.7; color: #1C2B35; font-size: 14px; max-width: 720px; orphans: 2; widows: 2;
-           -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  return sections;
+}
+
+/** The stylesheet for xrefPdfSections, scoped so it can sit beside a compilation's styles. */
+export const XREF_PDF_CSS = `
     .export-title { font-size: 11px; color: #9CA3AF; margin: 0 0 34px; }
     .pair-h { font-size: 20px; color: #1B6B7B; font-weight: 400; margin: 34px 0 14px; text-align: center;
               padding-bottom: 6px; border-bottom: 1px solid #E5E7EB; page-break-after: avoid; break-after: avoid; }
@@ -163,8 +184,21 @@ export async function exportAsPdf(rows: XRefExportRow[]): Promise<void> {
     .xref-side { flex: 1; padding: 0 18px; }
     .xref-side:first-child { padding-left: 0; }
     .xref-side:last-child { padding-right: 0; }
-    .quote { margin: 0; text-align: justify; font-size: 13px; }
-    .citation { margin: 6px 0 0; font-size: 10px; color: #6B7280; font-style: italic; }
+    .xref-block .quote { margin: 0; text-align: justify; font-size: 13px; }
+    .xref-block .citation { margin: 6px 0 0; font-size: 10px; color: #6B7280; font-style: italic; text-align: left; }`;
+
+export async function exportAsPdf(rows: XRefExportRow[]): Promise<void> {
+  const body = xrefPdfSections(rows).map((inner, i) => sheetTable(inner, i > 0)).join('');
+  const html = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>${escapeHtml(fileBase(rows))}</title>
+  <style>
+    body { font-family: Georgia, 'Times New Roman', serif; margin: 0 auto; padding: 40px 36px;
+           line-height: 1.7; color: #1C2B35; font-size: 14px; max-width: 720px; orphans: 2; widows: 2;
+           -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    ${XREF_PDF_CSS}
     ${printPageCss()}
   </style>
 </head>

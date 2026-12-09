@@ -45,7 +45,7 @@ describe('web xrefExport', () => {
     const buf = Buffer.from(await (capturedBlob as any).arrayBuffer());
     const xml = await (await JSZip.loadAsync(buf)).file('word/document.xml')!.async('string');
     expect([...xml.matchAll(/<w:pStyle w:val="(Heading\d)"\/>/g)].map(m => m[1])).toEqual(['Heading1']);
-    expect((xml.match(/<w:tbl>/g) ?? []).length).toBe(2);
+    expect((xml.match(/<w:tbl>/g) ?? []).length).toBe(3); // two entries + the labelled one's title rule
     expect(xml).toContain('unity quote');
     expect(xml).toContain('love quote');
   });

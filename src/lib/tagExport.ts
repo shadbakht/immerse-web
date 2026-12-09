@@ -10,6 +10,7 @@ import {
   Footer,
   Packer,
   Paragraph,
+  Table,
   TextRun,
 } from 'docx';
 import {
@@ -146,12 +147,12 @@ export const exportTranslator = () => {
   return (key: TranslationKey, vars?: TranslateVars) => translate(lang, key, vars);
 };
 
-export async function exportAsDocx(selectedTags: TagRow[], opts: ExportOptions = { includeNotes: true, includeXrefs: true }): Promise<void> {
+export async function exportAsDocx(selectedTags: TagRow[], opts: ExportOptions = { includeNotes: true, includeXrefs: true }, extraChildren: (Paragraph | Table)[] = []): Promise<void> {
   const t = exportTranslator();
   const allSelIds = selectedTags.flatMap(tag => tag.selections.map(s => s.id));
   const { notesBySelId, xrefsBySel } = await fetchEnrichedData(allSelIds, opts);
 
-  const children: Paragraph[] = [];
+  const children: (Paragraph | Table)[] = [];
   let rootsSeen = 0;
 
   for (const tag of selectedTags) {
@@ -243,6 +244,7 @@ export async function exportAsDocx(selectedTags: TagRow[], opts: ExportOptions =
 
   const pageFooter = madeWithFooter();
 
+  children.push(...extraChildren);
   const doc = new Document({ styles: docStyles(), sections: [{ properties: docPageProps(), footers: { default: pageFooter }, children }] });
   const buffer = await Packer.toBuffer(doc);
   const blob = new Blob([new Uint8Array(buffer)], {
@@ -253,7 +255,7 @@ export async function exportAsDocx(selectedTags: TagRow[], opts: ExportOptions =
 
 // ─── Export: PDF (print-to-PDF via browser) ───────────────────────────────────
 
-export async function exportAsPdf(selectedTags: TagRow[], opts: ExportOptions = { includeNotes: true, includeXrefs: true }): Promise<void> {
+export async function exportAsPdf(selectedTags: TagRow[], opts: ExportOptions = { includeNotes: true, includeXrefs: true }, extra?: { sections: string[]; css: string }): Promise<void> {
   const t = exportTranslator();
   const allSelIds = selectedTags.flatMap(tag => tag.selections.map(s => s.id));
   const { notesBySelId, xrefsBySel } = await fetchEnrichedData(allSelIds, opts);
@@ -311,10 +313,11 @@ export async function exportAsPdf(selectedTags: TagRow[], opts: ExportOptions = 
     .note { margin: 6px 0 3px; font-size: 13px; padding-left: 20px; text-indent: -12px; }
     .xref { margin: 4px 0 3px; font-size: 12px; color: #1B6B7B; font-style: italic; padding-left: 20px; text-indent: -14px; }
     .empty { font-style: italic; color: #9CA3AF; font-size: 13px; }
+    ${extra?.css ?? ''}
     ${printPageCss()}
   </style>
 </head>
-<body>${[...sheets, body].map((b, i) => sheetTable(b, i > 0)).join('')}
+<body>${[...sheets, ...(body ? [body] : []), ...(extra?.sections ?? [])].map((b, i) => sheetTable(b, i > 0)).join('')}
   ${SHEET_ROWS_SCRIPT}
 </body>
 </html>`;

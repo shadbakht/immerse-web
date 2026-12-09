@@ -14,6 +14,11 @@ import {
 import { importCommunityXref, liveSubscribedXrefIds, type CommunityXrefRow } from '@/lib/communityXrefs';
 import { groupDiscoverFeed, initialsFor, type DiscoverGroup } from '@/lib/discoverGroups';
 import { exportAsDocx, exportAsPdf, exportAsCsv, exportAsMarkdown, type TagRow } from '@/lib/tagExport';
+import { loadCatalog, loadSlugMaps } from '@/lib/catalog';
+import { makeTraditionResolver } from '@/lib/tradition';
+import { traditionLabelKey } from '@/lib/traditionKey';
+import { traditionPairOf } from '@/lib/sharedSets';
+import { xrefDocxChildren, xrefPdfSections, XREF_PDF_CSS, type XRefExportRow } from '@/lib/xrefExport';
 import { createDiscoverBundleShare, revokeSharedSet } from '@/lib/sharedSets';
 import { shareUrl } from '@/lib/shareUrl';
 import { scriptScaleForText, treeDepthWeight } from '@/lib/readerTypography';
@@ -56,16 +61,28 @@ const xrefText = (cx: CommunityXrefRow) => [cx.label, cx.payload?.a?.snapshotTex
 const xrefTitle = (cx: CommunityXrefRow) => cx.label?.trim()
   || `${cx.payload?.a?.bookTitle ?? ''} ↔ ${cx.payload?.b?.bookTitle ?? ''}`;
 
-/** Export rows for selected public X-Refs: one level each, its two quotes. */
-function xrefsToTagRows(xrefs: CommunityXrefRow[]): TagRow[] {
+/** Flat rows for CSV / Markdown: one entry per xref, its two quotes. */
+function stackedXrefRows(xrefs: CommunityXrefRow[]): TagRow[] {
   return xrefs.map(cx => ({
     id: `xref:${cx.id}`, name: xrefTitle(cx), parent_id: null, depth: 0, sort_order: 0,
     created_at: '', visibility: 'published',
-    selections: [cx.payload?.a, cx.payload?.b].filter(Boolean).map((s, i) => ({
+    selections: [cx.payload?.a, cx.payload?.b].filter(Boolean).map((s: any, i: number) => ({
       id: `xref:${cx.id}:${i}`, snapshot_text: s.snapshotText ?? '', passage_id: '', book_id: '',
       citation: s.citation ?? s.bookTitle ?? '',
     })),
   }));
+}
+
+/** Export rows for selected public X-Refs: laid out side by side like the X-Refs screen's own export. */
+function xrefsToExportRows(
+  xrefs: CommunityXrefRow[],
+  tradOf: (bookKey: string) => Parameters<typeof traditionPairOf>[0],
+): XRefExportRow[] {
+  return xrefs.map(cx => {
+    const side = (x: any) => ({ snapshotText: x?.snapshotText ?? '', bookTitle: x?.bookTitle ?? '', citation: x?.citation ?? x?.bookTitle ?? '' });
+    const { pairKey, pairName } = traditionPairOf(tradOf(cx.payload?.a?.bookId ?? ''), tradOf(cx.payload?.b?.bookId ?? ''));
+    return { id: cx.id, label: cx.label?.trim() || null, createdAt: cx.published_at ?? '', pairKey, pairName, a: side(cx.payload?.a), b: side(cx.payload?.b) };
+  });
 }
 
 /** Build export-ready TagRow[] from a community tag's payload, keeping only the
@@ -593,15 +610,22 @@ export default function CommunityPanel({ user, onOpenBook }: CommunityPanelProps
     setShowExportMenu(false);
     setExporting(true);
     try {
-      const tagRows = [
-        ...[...selection.values()].flatMap(({ ct, ids }) => payloadToTagRows(ct, ids)),
-        ...xrefsToTagRows([...xrefSelection.values()]),
-      ];
+      const tagRows = [...selection.values()].flatMap(({ ct, ids }) => payloadToTagRows(ct, ids));
+      let xrefRows: XRefExportRow[] = [];
+      if (xrefSelection.size > 0) {
+        const [catalog, { uuidToSlug }] = await Promise.all([loadCatalog(), loadSlugMaps(supabase)]);
+        const tradOf = makeTraditionResolver(catalog, uuidToSlug, t('common.otherTradition'), k => t(traditionLabelKey(k)));
+        xrefRows = xrefsToExportRows([...xrefSelection.values()], tradOf);
+      }
       const opts = { includeNotes: false, includeXrefs: false };
-      if (format === 'pdf')       await exportAsPdf(tagRows, opts);
-      if (format === 'docx')      await exportAsDocx(tagRows, opts);
-      if (format === 'csv')       await exportAsCsv(tagRows, opts);
-      if (format === 'markdown')  await exportAsMarkdown(tagRows, opts);
+      // Cross-references keep their side-by-side layout, after the compilations in the same document.
+      // (CSV / Markdown stay one flat list, so they still take the stacked form.)
+      if (format === 'pdf')  await exportAsPdf(tagRows, opts, xrefRows.length ? { sections: xrefPdfSections(xrefRows), css: XREF_PDF_CSS } : undefined);
+      if (format === 'docx') await exportAsDocx(tagRows, opts, xrefRows.length ? xrefDocxChildren(xrefRows, tagRows.length > 0) : []);
+      if (format === 'csv' || format === 'markdown') {
+        const flat = [...tagRows, ...stackedXrefRows([...xrefSelection.values()])];
+        if (format === 'csv') await exportAsCsv(flat, opts); else await exportAsMarkdown(flat, opts);
+      }
     } catch (e) {
       console.warn('[Community] export error:', e);
     } finally {
