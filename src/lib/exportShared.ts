@@ -116,7 +116,11 @@ export function docPageProps(p: Paper = currentPaper()) {
 
 /** CSS to append after a document's own styles. */
 export function printPageCss(): string {
-  const h = currentPaper().css === 'A4' ? '296.5mm' : '10.97in';
+  // The page box is sized in CSS px so the packing script (which measures on screen) agrees with
+  // the printed page. Physical units are wrong in Safari: it ignores @page size and prints CSS px at
+  // 0.8pt (Chrome: 0.75pt), so a fixed 11in box overran the sheet and pushed the footer onto the next one.
+  const safari = typeof navigator !== 'undefined' && /^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
+  const h = `${Math.floor(currentPaper().ptH / (safari ? 0.8 : 0.75)) - 3}px`;
   return `
     @page { size: ${currentPaper().css}; margin: 0; }
     html, body { margin: 0 !important; padding: 0 !important; max-width: none !important; }

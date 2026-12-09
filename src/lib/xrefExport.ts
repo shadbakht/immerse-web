@@ -104,7 +104,9 @@ export async function exportAsDocx(rows: XRefExportRow[]): Promise<void> {
     for (const row of pair.items) {
       if (row.label) children.push(new Paragraph({
         children: [new TextRun({ text: row.label, size: 20, bold: true, color: DOC_PRIMARY })],
+        alignment: AlignmentType.CENTER,
         spacing: { before: 200, after: 80 },
+        border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: DOC_DIVIDER, space: 4 } },
       }));
       children.push(entryTable(row));
       children.push(new Paragraph({ text: '', spacing: { after: 200 } }));
@@ -153,7 +155,7 @@ export async function exportAsPdf(rows: XRefExportRow[]): Promise<void> {
     .pair-h:first-of-type { margin-top: 0; }
     .pair-h.new-page { margin-top: 0; }
     .xref-block { margin-bottom: 22px; page-break-inside: avoid; break-inside: avoid; }
-    .xref-label { font-size: 12px; font-weight: 700; color: #1B6B7B; margin: 0 0 8px; }
+    .xref-label { font-size: 12px; font-weight: 700; color: #1B6B7B; margin: 0 0 8px; padding-bottom: 4px; border-bottom: 1px solid #E5E7EB; text-align: center; }
     .xref-block[data-lead] { page-break-inside: auto; break-inside: auto; }
     .xref-block[data-lead] .xref-row { page-break-inside: auto; break-inside: auto; }
     .xref-row { display: flex; page-break-inside: avoid; break-inside: avoid; }
