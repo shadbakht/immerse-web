@@ -261,7 +261,7 @@ export async function exportAsDocx(selectedTags: TagRow[], opts: ExportOptions =
         children.push(
           new Paragraph({
             children: [
-              new TextRun({ text: '◇  ', size: 20, color: DOC_PRIMARY }),
+              new TextRun({ text: `◇  ${t('export.seeAlso')} `, size: 20, color: DOC_PRIMARY }),
               new TextRun({ text: xref, size: 20, italics: true, color: DOC_MUTED }),
             ],
             indent:  { left: dI + 432, hanging: 216 },
@@ -319,7 +319,7 @@ export async function exportAsPdf(selectedTags: TagRow[], opts: ExportOptions = 
         body += `\n    <p class="note">•  ${escapeHtml(note)}</p>`;
       }
       for (const xref of xrefs) {
-        body += `\n    <p class="xref">◇  ${escapeHtml(xref)}</p>`;
+        body += `\n    <p class="xref">◇  ${escapeHtml(t('export.seeAlso'))} ${escapeHtml(xref)}</p>`;
       }
       body += `\n  </div>`;
     }
@@ -442,8 +442,7 @@ export async function exportAsMarkdown(selectedTags: TagRow[], opts: ExportOptio
 
       if (xrefs.length > 0) {
         lines.push('');
-        lines.push(`◇ *${t('export.seeAlso')}*`);
-        for (const xref of xrefs) lines.push(`  - ${xref}`);
+        for (const xref of xrefs) lines.push(`◇ ${t('export.seeAlso')} *${xref}*`);
       }
     }
   }
