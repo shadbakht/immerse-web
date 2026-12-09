@@ -106,7 +106,7 @@ export async function exportAsDocx(rows: XRefExportRow[]): Promise<void> {
         children: [new TextRun({ text: row.label, size: 20, bold: true, color: DOC_PRIMARY })],
         alignment: AlignmentType.CENTER,
         spacing: { before: 200, after: 80 },
-        border: { bottom: { style: BorderStyle.SINGLE, size: 4, color: DOC_DIVIDER, space: 4 } },
+        border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: DOC_DIVIDER, space: 1 } },
       }));
       children.push(entryTable(row));
       children.push(new Paragraph({ text: '', spacing: { after: 200 } }));

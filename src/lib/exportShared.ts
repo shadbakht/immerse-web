@@ -120,12 +120,15 @@ export function printPageCss(): string {
   // the printed page. Physical units are wrong in Safari: it ignores @page size and prints CSS px at
   // 0.8pt (Chrome: 0.75pt), so a fixed 11in box overran the sheet and pushed the footer onto the next one.
   const safari = typeof navigator !== 'undefined' && /^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
-  const h = `${Math.floor(currentPaper().ptH / (safari ? 0.8 : 0.75)) - 3}px`;
+  const k = safari ? 0.8 : 0.75;
+  const h = `${Math.floor(currentPaper().ptH / k) - 3}px`;
+  // Width too: the script measures on screen, so the box must wrap text exactly as the printed page will.
+  const w = `${Math.floor(currentPaper().ptW / k)}px`;
   return `
     @page { size: ${currentPaper().css}; margin: 0; }
     html, body { margin: 0 !important; padding: 0 !important; max-width: none !important; }
-    .pg { box-sizing: border-box; position: relative; width: 100%; height: ${h}; padding: 1.75cm 1.75cm 0;
-          overflow: hidden; page-break-after: always; break-after: page; }
+    .pg { box-sizing: border-box; position: relative; width: ${w}; height: ${h}; padding: 1.75cm 1.75cm 0;
+          overflow: visible; page-break-after: always; break-after: page; }
     .pg:last-child { page-break-after: auto; break-after: auto; }
     .pg-in { height: calc(100% - 1.75cm); }
     .pg-in > :first-child { margin-top: 0 !important; }
@@ -169,7 +172,8 @@ export const SHEET_ROWS_SCRIPT = `<script>
     var page = newPage();
     units.forEach(function (u) {
       u.forEach(function (k) { page.appendChild(k); });
-      if (page.scrollHeight > page.clientHeight + 1 && page.children.length > u.length) {
+      var last = u[u.length - 1], bottom = last.getBoundingClientRect().bottom - page.getBoundingClientRect().top;
+      if (bottom > page.clientHeight - 6 && page.children.length > u.length) {
         u.forEach(function (k) { page.removeChild(k); });
         page = newPage();
         u.forEach(function (k) { page.appendChild(k); });
