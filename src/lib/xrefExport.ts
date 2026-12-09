@@ -48,7 +48,7 @@ function entryTable(row: XRefExportRow): Table {
   const cell = (side: XRefExportSide, isRight: boolean) =>
     new TableCell({
       width: { size: Math.floor(docContentWidth() / 2), type: WidthType.DXA },
-      margins: { top: 60, bottom: 60, left: isRight ? 180 : 0, right: isRight ? 0 : 180 },
+      margins: { top: 60, bottom: 60, left: isRight ? 340 : 0, right: isRight ? 0 : 280 },
       borders: {
         top: NO_BORDER, bottom: NO_BORDER,
         // The divider is stated on BOTH sides of the shared edge: a 'none' on one
