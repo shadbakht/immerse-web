@@ -12,7 +12,7 @@ import {
 import { exportTranslator } from './tagExport';
 import {
   escapeHtml, citationInParens, citationBare, csvField, triggerDownload, safeFilename, depthHeading,
-  DOC_PRIMARY, DOC_BODY, DOC_MUTED, DOC_FAINT, DOC_DIVIDER, currentPaper, docPageProps,
+  DOC_PRIMARY, DOC_BODY, DOC_MUTED, DOC_FAINT, DOC_DIVIDER, currentPaper, docPageProps, printPageCss, sheetTable, PRINT_FOOTER_HTML,
 } from './exportShared';
 import { groupNotesByBook, type NoteShareEntry } from './noteShare';
 
@@ -106,7 +106,6 @@ export async function exportAsPdf(rows: NoteExportRow[]): Promise<void> {
   <meta charset="utf-8"/>
   <title>${escapeHtml(fileBase(t))}</title>
   <style>
-    @page { size: ${currentPaper().css}; margin: 1.75cm; }
     body { font-family: Georgia, 'Times New Roman', serif; margin: 0 auto; padding: 40px 36px;
            line-height: 1.7; color: #1C2B35; font-size: 14px; max-width: 720px; orphans: 2; widows: 2; }
     .export-title { font-size: 11px; color: #9CA3AF; margin: 0 0 34px; }
@@ -119,13 +118,11 @@ export async function exportAsPdf(rows: NoteExportRow[]): Promise<void> {
     .note { margin: 10px 0 0; padding-left: 12px; border-left: 3px solid #D4BC6A;
             font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif; font-size: 12.5px;
             color: #1B6B7B; white-space: pre-wrap; }
-    .footer { text-align: center; font-size: 10px; color: #9CA3AF; font-style: italic; margin-top: 40px; }
-    @media print { body { padding: 0; max-width: none; } }
+    ${printPageCss()}
   </style>
 </head>
-<body>
-  <p class="export-title">${escapeHtml(t('notes.title'))}</p>${body}
-  <p class="footer">Made with Immerse Research</p>
+<body>${sheetTable(`<p class="export-title">${escapeHtml(t('notes.title'))}</p>${body}`)}
+  ${PRINT_FOOTER_HTML}
 </body>
 </html>`;
   const win = window.open('', '_blank');

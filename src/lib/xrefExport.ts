@@ -8,7 +8,7 @@ import { groupXrefsByPair } from './xrefGrouping';
 import { exportTranslator } from './tagExport';
 import {
   escapeHtml, citationInParens, citationBare, csvField, triggerDownload, safeFilename, depthHeading,
-  DOC_PRIMARY, DOC_BODY, DOC_MUTED, DOC_FAINT, DOC_DIVIDER, currentPaper, docPageProps,
+  DOC_PRIMARY, DOC_BODY, DOC_MUTED, DOC_FAINT, DOC_DIVIDER, currentPaper, docPageProps, printPageCss, sheetTable, PRINT_FOOTER_HTML,
 } from './exportShared';
 
 export interface XRefExportSide {
@@ -116,11 +116,12 @@ export async function exportAsPdf(rows: XRefExportRow[]): Promise<void> {
   const t = exportTranslator();
   let body = '';
   for (const [pairIdx, pair] of grouped(rows).entries()) {
-    body += `\n  <h2 class="pair-h${pairIdx > 0 ? ' new-page' : ''}">${escapeHtml(pair.pairName)}</h2>`;
+    let inner = pairIdx === 0 ? `<p class="export-title">${escapeHtml(t('xrefs.title'))}</p>` : '';
+    inner += `\n  <h2 class="pair-h${pairIdx > 0 ? ' new-page' : ''}">${escapeHtml(pair.pairName)}</h2>`;
     for (const [rowIdx, row] of pair.items.entries()) {
-      body += `\n  <div class="xref-block"${rowIdx === 0 ? ' data-lead' : ''}>`;
-      if (row.label) body += `\n    <p class="xref-label">${escapeHtml(row.label)}</p>`;
-      body += `\n    <div class="xref-row">` +
+      inner += `\n  <div class="xref-block"${rowIdx === 0 ? ' data-lead' : ''}>`;
+      if (row.label) inner += `\n    <p class="xref-label">${escapeHtml(row.label)}</p>`;
+      inner += `\n    <div class="xref-row">` +
         `\n      <div class="xref-side"><p class="quote">“${escapeHtml(row.a.snapshotText)}”</p>` +
         `<p class="citation">${escapeHtml(citationInParens(row.a.citation))}</p></div>` +
         `\n      <div class="xref-rule"></div>` +
@@ -128,6 +129,7 @@ export async function exportAsPdf(rows: XRefExportRow[]): Promise<void> {
         `<p class="citation">${escapeHtml(citationInParens(row.b.citation))}</p></div>` +
         `\n    </div>\n  </div>`;
     }
+    body += sheetTable(inner, pairIdx > 0);
   }
   const html = `<!DOCTYPE html>
 <html>
@@ -135,14 +137,13 @@ export async function exportAsPdf(rows: XRefExportRow[]): Promise<void> {
   <meta charset="utf-8"/>
   <title>${escapeHtml(fileBase(rows))}</title>
   <style>
-    @page { size: ${currentPaper().css}; margin: 1.75cm; }
     body { font-family: Georgia, 'Times New Roman', serif; margin: 0 auto; padding: 40px 36px;
            line-height: 1.7; color: #1C2B35; font-size: 14px; max-width: 720px; orphans: 2; widows: 2; }
     .export-title { font-size: 11px; color: #9CA3AF; margin: 0 0 34px; }
     .pair-h { font-size: 20px; color: #1B6B7B; font-weight: 400; margin: 34px 0 14px; text-align: center;
               padding-bottom: 6px; border-bottom: 1px solid #E5E7EB; page-break-after: avoid; break-after: avoid; }
     .pair-h:first-of-type { margin-top: 0; }
-    .pair-h.new-page { page-break-before: always; break-before: page; margin-top: 0; }
+    .pair-h.new-page { margin-top: 0; }
     .xref-block { margin-bottom: 22px; page-break-inside: avoid; break-inside: avoid; }
     .xref-label { font-size: 12px; font-weight: 700; color: #1B6B7B; margin: 0 0 8px; }
     .xref-block[data-lead] { page-break-inside: auto; break-inside: auto; }
@@ -154,15 +155,11 @@ export async function exportAsPdf(rows: XRefExportRow[]): Promise<void> {
     .xref-side:last-child { padding-right: 0; }
     .quote { margin: 0; text-align: justify; font-size: 13px; }
     .citation { margin: 6px 0 0; font-size: 10px; color: #6B7280; font-style: italic; }
-    .footer { position: fixed; bottom: 0; left: 0; right: 0; text-align: center; font-size: 10px;
-              line-height: 1; color: #9CA3AF; font-style: italic; }
-    @media print { body { padding: 0; max-width: none; } }
-    @media screen { .footer { position: static; margin-top: 40px; } }
+    ${printPageCss()}
   </style>
 </head>
-<body>
-  <p class="footer">Made with Immerse Research</p>
-  <p class="export-title">${escapeHtml(t('xrefs.title'))}</p>${body}
+<body>${body}
+  ${PRINT_FOOTER_HTML}
 </body>
 </html>`;
   const win = window.open('', '_blank');

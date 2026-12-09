@@ -107,3 +107,36 @@ export function currentPaper(): Paper {
 export function docPageProps(p: Paper = currentPaper()) {
   return { page: { size: { width: p.twipW, height: p.twipH }, margin: { top: 992, right: 992, bottom: 992, left: 992 } } };
 }
+
+// ─── Print layout for the browser "print to PDF" exports ─────────────────────
+// The popup prints with @page margin 0: any non-zero @page margin makes Chrome add
+// its own header/footer lines (title, date, URL, page number). The 1.75cm margins
+// are drawn instead by a table whose thead/tfoot spacers repeat on every page, and
+// the "Made with" line is fixed to the bottom of the sheet (also repeats per page).
+
+/** CSS to append after a document's own styles. */
+export function printPageCss(): string {
+  return `
+    @page { size: ${currentPaper().css}; margin: 0; }
+    table.sheet { width: 100%; border-collapse: collapse; }
+    table.sheet > thead > tr > td, table.sheet > tbody > tr > td, table.sheet > tfoot > tr > td { padding: 0; }
+    .print-footer { text-align: center; font-size: 10px; line-height: 1; color: #9CA3AF; font-style: italic; margin-top: 40px; }
+    .sheet-gap, .sheet-foot { height: 0; }
+    @media print {
+      body { margin: 0; padding: 0 1.75cm; max-width: none; }
+      .sheet-gap, .sheet-foot { height: 1.75cm; }
+      table.sheet.new-page { page-break-before: always; break-before: page; }
+      .print-footer { position: fixed; left: 0; right: 0; bottom: 0.7cm; margin: 0; }
+    }`;
+}
+
+/** Wraps content in a table whose head/foot spacers give every printed page its margins.
+ *  newPage starts this table on a fresh page (a tradition pair after the first). */
+export function sheetTable(inner: string, newPage = false): string {
+  return `<table class="sheet${newPage ? ' new-page' : ''}">` +
+    `<thead><tr><td><div class="sheet-gap"></div></td></tr></thead>` +
+    `<tbody><tr><td>${inner}</td></tr></tbody>` +
+    `<tfoot><tr><td><div class="sheet-foot"></div></td></tr></tfoot></table>`;
+}
+
+export const PRINT_FOOTER_HTML = '<div class="print-footer">Made with Immerse Research</div>';
