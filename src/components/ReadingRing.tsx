@@ -7,7 +7,8 @@ import { RING_START, ringArc, ringPoint, ringSegments, ringColorAt } from '@/lib
  * Reading progress ring in the style of Apple Watch's activity rings — the web
  * twin of mobile `src/components/ReadingRing.tsx` (change both). A thick band
  * on a tinted track, light teal at 12 o'clock shading to dark teal at 100% (the
- * shade follows the position on the circle, not the filled length),
+ * shade follows the position on the circle, not the filled length; dark theme
+ * runs the same ramp the other way, dark at 12 o'clock → light at 100%),
  * a solid dark teal head dot (the band's width) like the reader scrubber's thumb, a soft shadow ahead of the head near the
  * end, and a check in place of the percentage at 100%.
  *
@@ -94,7 +95,7 @@ export default function ReadingRing({ fraction, ringKey, size = 44 }: { fraction
 
   return (
     <div
-      className="relative shrink-0 [--ring-light:#56B2B2] [--ring-dark:#12525F] [--ring-track:rgba(27,107,123,0.15)] dark:[--ring-light:#8FD6D6] dark:[--ring-dark:#2D9DB3] dark:[--ring-track:rgba(45,157,179,0.22)]"
+      className="relative shrink-0 [--ring-light:#56B2B2] [--ring-dark:#12525F] [--ring-track:rgba(27,107,123,0.15)] dark:[--ring-light:#2D9DB3] dark:[--ring-dark:#8FD6D6] dark:[--ring-track:rgba(45,157,179,0.22)]"
       style={{ width: size, height: size }}
       data-testid="reading-ring"
     >
@@ -105,7 +106,7 @@ export default function ReadingRing({ fraction, ringKey, size = 44 }: { fraction
           <path key={i} d={ringArc(c, r, a0, a1)} fill="none" strokeWidth={stroke} style={{ stroke: ringColorAt(t) }} />
         ))}
         {shadow > 0 && <circle cx={dx} cy={dy} r={knobR + size * 0.012} fill={`rgba(0,0,0,${shadow.toFixed(3)})`} />}
-        <circle cx={hx} cy={hy} r={knobR} className="fill-[#1B6B7B] dark:fill-[#2D9DB3]" />
+        <circle cx={hx} cy={hy} r={knobR} className="fill-[#1B6B7B] dark:fill-[#8FD6D6]" />
         {full && (
           <g transform={`translate(${c} ${c}) scale(${(size / 88) * checkScale}) translate(-44 -44)`}>
             <path d="M31 45 L40 54 L58 35" fill="none" strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" style={{ stroke: ringColorAt(1) }} />
