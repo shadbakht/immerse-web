@@ -5,7 +5,6 @@ import { createClient } from '@/lib/supabase/client';
 import type { NavTab } from './AppShell';
 import TagPanel from './TagPanel';
 import { loadCatalog, loadSlugMaps, libraryRowAuthor } from '@/lib/catalog';
-import { resolveIsPro } from '@/lib/proStatus';
 import { logEvent } from '@/lib/analytics';
 import type { Catalog, CatalogCategory, CatalogBook } from '@/lib/catalog';
 import { importBook, removeImportedBook } from '@/lib/bookImportWeb';
@@ -100,7 +99,6 @@ export default function LibraryPanel({ activeTab, userId, onOpenBook, onCollapse
   const [recentData, setRecentData] = useState<RecentlyAddedData | null>(null);
 
   // My Books
-  const [isPro, setIsPro]                 = useState(false);
   const [importedBooks, setImportedBooks] = useState<ImportedBook[]>([]);
   const [myBooksOpen, setMyBooksOpen]     = useState(true);
   const [importing, setImporting]         = useState(false);
@@ -133,12 +131,6 @@ export default function LibraryPanel({ activeTab, userId, onOpenBook, onCollapse
   // ── Load ──────────────────────────────────────────────────────────────────────
 
   useEffect(() => {
-    if (userId) {
-      resolveIsPro(supabase, userId).then(setIsPro);
-    }
-  }, [userId]);
-
-  useEffect(() => {
     if (activeTab !== 'library') return;
     load();
   }, [activeTab]);
@@ -169,12 +161,6 @@ export default function LibraryPanel({ activeTab, userId, onOpenBook, onCollapse
 
   function handleImportClick() {
     if (!userId) return;
-    if (!isPro) {
-      setImportMsg({ text: t('library.importProFeature'), isError: false });
-      setTimeout(() => setImportMsg(null), 4000);
-      logEvent('paywall_seen', { source: 'book_import' }, userId);
-      return;
-    }
     setImportMsg(null);
     fileInputRef.current?.click();
   }

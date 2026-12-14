@@ -38,7 +38,6 @@ export default function ProTrialWelcome({ user }: { user: User | null }) {
 
   const features = [
     t('proTrialIntro.featureAiSummary'),
-    t('proTrialIntro.featureImport'),
     t('proTrialIntro.featureVoices'),
   ];
 
