@@ -895,6 +895,10 @@ export default function ReaderPanel({ target, userId, onOpenBook, xrefPickFrom, 
   // Reading progress tracking
   const progressTimerRef  = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSavedPidRef   = useRef<string | null>(null);
+  // The saved-place bookmark in the right margin: pinned to the paragraph the
+  // last progress save landed on, `top` px down inside it. Moves only when a
+  // save happens (not while scrolling). Mirrors mobile's margin bookmark.
+  const [placeMark, setPlaceMark] = useState<{ pid: string; top: number } | null>(null);
   // True once the currently-open book's passages are ALL in `passages` — used
   // to stop saveProgress / the recently-viewed timer from writing a fraction
   // computed against a partially-streamed array (its own last passage isn't
@@ -1038,7 +1042,19 @@ export default function ReaderPanel({ target, userId, onOpenBook, xrefPickFrom, 
       { onConflict: 'user_id,book_id' },
     );
     if (error) console.error('[ReadingProgress] save failed:', error.message);
-    else lastSavedPidRef.current = passageId;
+    else {
+      lastSavedPidRef.current = passageId;
+      // Where the page top sits inside that paragraph right now (a little
+      // below the edge so the mark isn't touching it).
+      const para = document.querySelector(`#p-${CSS.escape(passageId)} p[data-pid]`) as HTMLElement | null;
+      const box = scrollRef.current;
+      let top = 16;
+      if (para && box) {
+        top = box.getBoundingClientRect().top + 16 - para.getBoundingClientRect().top;
+        top = Math.max(0, Math.min(para.offsetHeight - 25, top));
+      }
+      setPlaceMark({ pid: passageId, top });
+    }
   }, [userId, target?.bookId, passages, maxSortOrder]);
 
   // Track topmost visible passage via scroll events; debounce saves by 3s
@@ -1290,6 +1306,7 @@ export default function ReaderPanel({ target, userId, onOpenBook, xrefPickFrom, 
     setToc([]);
     tocForBookRef.current = null;
     lastSavedPidRef.current = null;
+    setPlaceMark(null);
 
     // ── Local (IndexedDB) imported book ──────────────────────────────────────
     if (bookId.startsWith('imported:')) {
@@ -1600,6 +1617,9 @@ export default function ReaderPanel({ target, userId, onOpenBook, xrefPickFrom, 
 
       if (resolvedScrollId) {
         lastSavedPidRef.current = resolvedScrollId;
+        // Opened on a saved spot (not a search/notification jump): show the
+        // bookmark where the page top lands.
+        if (!target?.flashPassage && !target?.highlightQuery) setPlaceMark({ pid: resolvedScrollId, top: 16 });
         scrollToPassageWhenReady(resolvedScrollId);
         if (target?.flashPassage) flashPassageWhenReady(resolvedScrollId);
         if (target?.highlightQuery) {
@@ -2932,6 +2952,9 @@ export default function ReaderPanel({ target, userId, onOpenBook, xrefPickFrom, 
                       and unnumbered matter like a translator's colophon. */}
                   {/* Boolean(), not a bare truthiness test: JSX renders a falsy
                       NUMBER, so `0 && <span/>` puts a literal "0" in the DOM. */}
+                  {placeMark?.pid === passage.id && !isHeadingEcho && (
+                    <span key={`${placeMark.pid}:${placeMark.top}`} className="place-mark" style={{ top: placeMark.top }} aria-hidden />
+                  )}
                   {(tdMargin != null || Boolean(passage.paragraph_number)) && !isLetterDate && !isHeadingEcho && (
                     /* .pnum: the inline-end inset, muted colour and the
                        show/hide toggle all come from the reader variables, so

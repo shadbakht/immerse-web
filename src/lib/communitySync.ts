@@ -4,6 +4,7 @@ import { translate } from '@immerse/i18n';
 import { createClient } from '@/lib/supabase/client';
 import { buildCitation } from '@/lib/citationUtils';
 import { getStoredUiLanguage } from '@/lib/language';
+import { importCommunityXref, XREF_FIELDS, type CommunityXrefRow } from '@/lib/communityXrefs';
 
 /**
  * Thrown by `buildCommunityPayload(..., 'discover')` when every selection in a
@@ -794,6 +795,20 @@ export async function followUser(subscriberId: string, followedUserId: string): 
       );
     }
   }
+
+  // Their public X-Refs come along too.
+  const [{ data: xrefs }, { data: xsubs }] = await Promise.all([
+    supabase.from('community_xrefs').select(XREF_FIELDS).eq('user_id', followedUserId).eq('listed', true),
+    supabase.from('community_xref_subscriptions').select('community_xref_id').eq('subscriber_id', subscriberId),
+  ]);
+  const subscribedXrefIds = new Set((xsubs ?? []).map((s: { community_xref_id: string }) => s.community_xref_id));
+  for (const cx of (xrefs ?? []) as CommunityXrefRow[]) {
+    if (!subscribedXrefIds.has(cx.id)) {
+      await importCommunityXref(cx, subscriberId).catch(e =>
+        console.warn('[communitySync] followUser xref import error:', e),
+      );
+    }
+  }
 }
 
 /**
@@ -829,6 +844,11 @@ export async function syncFollowedUsers(userId: string): Promise<void> {
     .eq('subscriber_id', userId);
 
   const subscribedIds = new Set((subs ?? []).map((s: { community_tag_id: string }) => s.community_tag_id));
+  const { data: xsubs } = await supabase
+    .from('community_xref_subscriptions')
+    .select('community_xref_id')
+    .eq('subscriber_id', userId);
+  const subscribedXrefIds = new Set((xsubs ?? []).map((s: { community_xref_id: string }) => s.community_xref_id));
 
   for (const { followed_user_id } of (follows as { followed_user_id: string }[])) {
     const { data: tags } = await supabase
@@ -845,6 +865,23 @@ export async function syncFollowedUsers(userId: string): Promise<void> {
         } catch (e) {
           console.warn('[communitySync] syncFollowedUsers import error:', e);
         }
+      }
+    }
+
+    // Same rule for their public X-Refs.
+    const { data: xrefs, error: xerr } = await supabase
+      .from('community_xrefs')
+      .select(XREF_FIELDS)
+      .eq('user_id', followed_user_id)
+      .eq('listed', true);
+    if (xerr) continue;
+    for (const cx of (xrefs ?? []) as CommunityXrefRow[]) {
+      if (subscribedXrefIds.has(cx.id)) continue;
+      try {
+        await importCommunityXref(cx, userId);
+        subscribedXrefIds.add(cx.id);
+      } catch (e) {
+        console.warn('[communitySync] syncFollowedUsers xref import error:', e);
       }
     }
   }

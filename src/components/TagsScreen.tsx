@@ -18,6 +18,9 @@ import { Highlight } from './Highlight';
 import { AnnotationCard } from './AnnotationCard';
 import { scriptScale, scriptScaleForText, treeDepthWeight } from '@/lib/readerTypography';
 import { useTranslation } from '@/contexts/LanguageProvider';
+import { ImportedMark } from '@/components/ImportedMark';
+import { useImportedMeta } from '@/lib/useImportedMeta';
+import type { ImportedInfo, Pill } from '@/lib/importedMeta';
 import TeachingEmptyState from './TeachingEmptyState';
 import { TagIcon } from './Icons';
 import { DndContext, closestCenter, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
@@ -175,23 +178,6 @@ function Checkbox({ state, onChange }: { state: CheckState; onChange: () => void
   );
 }
 
-// Small globe marking a public (published) or community-imported tag on its row —
-// same vocabulary as the mobile Tags screen's visibility globe.
-function GlobeIcon({ className }: { className?: string }) {
-  const { t } = useTranslation();
-  return (
-    <svg
-      viewBox="0 0 24 24" width={11} height={11} fill="none" stroke="currentColor"
-      strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round"
-      className={`shrink-0 ${className ?? ''}`} aria-label={t('tags.publicTag')}
-    >
-      <circle cx="12" cy="12" r="10" />
-      <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
-      <path d="M2 12h20" />
-    </svg>
-  );
-}
-
 function PassageRow({ sel, searchQuery, onOpenBook, onRemove, depth }: { sel: SelRow; searchQuery: string; onOpenBook: (b: string, p?: string, s?: string) => void; onRemove: () => void; depth: number }) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
@@ -232,7 +218,7 @@ function PassageRow({ sel, searchQuery, onOpenBook, onRemove, depth }: { sel: Se
   );
 }
 
-function TagCard({ tag, selectState, onToggleSelect, searchQuery, onOpenBook, onDelete, onRename, onToggleVisibility, onRemovePassage, depth, hasChildren, isOpen, onToggleOpen, count, publishHint, onClosePublishHint }: {
+function TagCard({ tag, selectState, onToggleSelect, searchQuery, onOpenBook, onDelete, onRename, onToggleVisibility, onRemovePassage, depth, hasChildren, isOpen, onToggleOpen, count, publishHint, onClosePublishHint, importedInfo, pill, pillLabel }: {
   tag: TagRow;
   count?: number;
   selectState: CheckState;
@@ -243,6 +229,9 @@ function TagCard({ tag, selectState, onToggleSelect, searchQuery, onOpenBook, on
   hasChildren?: boolean;
   isOpen?: boolean;
   onToggleOpen?: () => void;
+  importedInfo?: ImportedInfo;
+  pill?: Pill;
+  pillLabel?: string;
   onDelete: (id: string) => void;
   onRename: (id: string, name: string) => void;
   onToggleVisibility: (id: string, visibility: string) => void;
@@ -331,9 +320,11 @@ function TagCard({ tag, selectState, onToggleSelect, searchQuery, onOpenBook, on
           <Highlight text={tag.name} q={searchQuery} />
         </span>
         {(tag.visibility === 'published' || tag.visibility === 'imported') && (
-          <GlobeIcon className={tag.visibility === 'published'
-            ? 'text-[#5B8EC4] dark:text-[#7BAFD8]'
-            : 'text-[#1B6B7B] dark:text-[#2D9DB3]'} />
+          <ImportedMark
+            kind={tag.visibility === 'published' ? 'published' : 'imported'}
+            ownerName={importedInfo?.ownerName} pill={pill} pillLabel={pillLabel}
+            label={t('tags.publicTag')}
+          />
         )}
         <span className="text-xs text-gray-400 dark:text-[#5C7A8E] shrink-0 mx-2">{count ?? tag.selections.length}</span>
         <span className={`text-gray-400 dark:text-[#5C7A8E] text-sm shrink-0 transition-transform duration-150 inline-block ${open ? 'rotate-90' : ''} rtl:-scale-x-100`}>›</span>
@@ -359,6 +350,7 @@ function TagCard({ tag, selectState, onToggleSelect, searchQuery, onOpenBook, on
 export default function TagsScreen({ userId, onOpenBook, onOpenLibrary }: TagsScreenProps) {
   const supabase = createClient();
   const { t } = useTranslation();
+  const importedMeta = useImportedMeta(userId);
   const [tags, setTags] = useState<TagRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [organizing, setOrganizing] = useState(false); // drag-to-reorder mode
@@ -528,6 +520,7 @@ export default function TagsScreen({ userId, onOpenBook, onOpenLibrary }: TagsSc
   }
 
   async function load() {
+    void importedMeta.refresh();
     setLoading(true);
     try {
       const [{ data: tagData, error: tagErr }, selMap] = await Promise.all([
@@ -1073,7 +1066,10 @@ export default function TagsScreen({ userId, onOpenBook, onOpenLibrary }: TagsSc
                     count={aggregateCounts.get(tag.id) ?? tag.selections.length}
                     hasChildren={hasChildrenSet.has(tag.id)}
                     isOpen={openTagIds.has(tag.id)}
-                    onToggleOpen={() => toggleOpenTag(tag.id)}
+                    onToggleOpen={() => { importedMeta.opened(importedMeta.tagInfo(tag.id)); toggleOpenTag(tag.id); }}
+                    importedInfo={importedMeta.tagInfo(tag.id)}
+                    pill={importedMeta.pillOf(importedMeta.tagInfo(tag.id))}
+                    pillLabel={importedMeta.pillLabel(importedMeta.pillOf(importedMeta.tagInfo(tag.id)))}
                     selectState={tagCheckState(tag.id)}
                     onToggleSelect={() => toggleSelectTag(tag.id)}
                     searchQuery={searchQuery}

@@ -29,20 +29,9 @@ import {
   publishXref, unpublishXref, fetchPublicXrefIds, pruneOrphanedCommunityXrefs, XrefNotPublishableError,
 } from '@/lib/communityXrefs';
 import { ensureCommunityRules, isObjectionableError } from '@/lib/moderation';
-
-/** Same globe the Compilations screen puts on a public row. */
-function GlobeIcon() {
-  const { t } = useTranslation();
-  return (
-    <svg viewBox="0 0 24 24" width={11} height={11} fill="none" stroke="currentColor" strokeWidth={2.2}
-      strokeLinecap="round" strokeLinejoin="round" aria-label={t('tags.publicTag')}
-      className="shrink-0 text-[#5B8EC4] dark:text-[#7BAFD8]">
-      <circle cx="12" cy="12" r="10" />
-      <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
-      <path d="M2 12h20" />
-    </svg>
-  );
-}
+import { ImportedMark } from '@/components/ImportedMark';
+import { useImportedMeta } from '@/lib/useImportedMeta';
+import type { ImportedInfo, Pill } from '@/lib/importedMeta';
 
 interface XRefRow {
   id:           string;
@@ -92,8 +81,12 @@ function formatDate(
 
 function XRefCard({
   row, searchQuery, onOpenBook, onDelete, onLabelSave, selected, onToggleSelected, isPublic, onTogglePublic,
-  publishHint, onClosePublishHint,
+  publishHint, onClosePublishHint, importedInfo, pill, pillLabel, onOpened,
 }: {
+  importedInfo?: ImportedInfo;
+  pill?: Pill;
+  pillLabel?: string;
+  onOpened?: () => void;
   row: XRefRow;
   /** The publish tip's text when this card carries it (PublishMenuHint). */
   publishHint?: string;
@@ -173,7 +166,9 @@ function XRefCard({
             {t('xrefs.addLabel')}
           </button>
         )}
-        {isPublic && <GlobeIcon />}
+        {importedInfo
+          ? <ImportedMark kind="imported" ownerName={importedInfo.ownerName} pill={pill} pillLabel={pillLabel} label={t('tags.publicTag')} />
+          : isPublic && <ImportedMark kind="published" label={t('tags.publicTag')} />}
         <p className="text-xs text-gray-300 dark:text-[#4A6478] shrink-0">{formatDate(row.createdAt, t, uiLanguage)}</p>
         <div onClick={e => e.stopPropagation()}>
           <ContextMenu options={menuOptions} attention={!!publishHint} />
@@ -186,7 +181,7 @@ function XRefCard({
       {/* Two quotes side by side */}
       <div
         className="grid grid-cols-2 divide-x divide-gray-100 dark:divide-[#2D4050] cursor-pointer select-none hover:bg-gray-50 dark:hover:bg-[#243040] transition-colors"
-        onClick={() => setExpanded(v => !v)}
+        onClick={() => { if (!expanded) onOpened?.(); setExpanded(v => !v); }}
       >
         {sides.map(side => (
           <div key={side.key} className="px-4 py-4 flex flex-col gap-2">
@@ -217,6 +212,7 @@ function XRefCard({
 export default function XRefsScreen({ userId, onOpenBook, onOpenLibrary }: XRefsScreenProps) {
   const supabase = createClient();
   const { t } = useTranslation();
+  const importedMeta = useImportedMeta(userId);
   const [rows, setRows]               = useState<XRefRow[]>([]);
   // This user's X-Refs that are public on Discover (community_xrefs rows).
   const [publicIds, setPublicIds]     = useState<Set<string>>(new Set());
@@ -282,6 +278,7 @@ export default function XRefsScreen({ userId, onOpenBook, onOpenLibrary }: XRefs
   }, [userId]);
 
   async function load() {
+    void importedMeta.refresh();
     setLoading(true);
     try {
       const [{ data: xrefData, error: xrefErr }, selMap, catalog, { uuidToSlug }] = await Promise.all([
@@ -667,6 +664,10 @@ export default function XRefsScreen({ userId, onOpenBook, onOpenLibrary }: XRefs
                           selected={selectedIds.has(row.id)}
                           onToggleSelected={() => toggleSelected(row.id)}
                           isPublic={publicIds.has(row.id)}
+                          importedInfo={importedMeta.xrefInfo(row.id)}
+                          pill={importedMeta.pillOf(importedMeta.xrefInfo(row.id))}
+                          pillLabel={importedMeta.pillLabel(importedMeta.pillOf(importedMeta.xrefInfo(row.id)))}
+                          onOpened={() => importedMeta.opened(importedMeta.xrefInfo(row.id))}
                           onTogglePublic={() => handleTogglePublic(row)}
                           publishHint={row.id === publishHintXrefId ? t('xrefs.menuPublishHint', { action: t('share.swipePublish') }) : undefined}
                           onClosePublishHint={spendPublishHint}

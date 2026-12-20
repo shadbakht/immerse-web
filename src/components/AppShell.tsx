@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { syncSubscribedTags, syncFollowedUsers } from '@/lib/communitySync';
+import { syncSubscribedXrefs } from '@/lib/communityXrefs';
 import { initFontSize } from '@/lib/fontSize';
 import { initColorMode } from '@/lib/colorMode';
 import { loadSlugMaps } from '@/lib/catalog';
@@ -142,7 +143,9 @@ export default function AppShell({ user, initialBookId, initialPassageId, initia
   useEffect(() => {
     if (!userId) return;
     syncSubscribedTags(userId).catch(e => console.warn('[AppShell] syncSubscribed error:', e));
-    syncFollowedUsers(userId).catch(e => console.warn('[AppShell] syncFollowed error:', e));
+    syncFollowedUsers(userId)
+      .catch(e => console.warn('[AppShell] syncFollowed error:', e))
+      .finally(() => syncSubscribedXrefs(userId).catch(e => console.warn('[AppShell] syncSubscribedXrefs error:', e)));
   }, [userId]);
 
   // book_opened covers both paths a reader arrives on a book: landing

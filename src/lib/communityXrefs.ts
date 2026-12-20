@@ -179,3 +179,46 @@ export async function importCommunityXref(cx: CommunityXrefRow, userId: string):
   if (error) throw error;
   return xrefId;
 }
+
+
+export const XREF_FIELDS = 'id, user_id, xref_id, label, payload, import_count, published_at, updated_at';
+
+/**
+ * Pull a followed account's X-Ref label edits into the viewer's copies (the
+ * label is the only thing a publisher can change on a public X-Ref). The
+ * browser remembers the `updated_at` already applied per community X-Ref so a
+ * load never overwrites a label the viewer edited afterwards. First pass ever
+ * only records where things stand. Mirrors mobile's syncSubscribedXrefs.
+ */
+export async function syncSubscribedXrefs(userId: string): Promise<void> {
+  const supabase = createClient();
+  const { data: subs } = await supabase
+    .from('community_xref_subscriptions')
+    .select('community_xref_id, local_xref_id, community_xrefs(label, updated_at)')
+    .eq('subscriber_id', userId);
+  if (!subs || subs.length === 0) return;
+
+  const KEY = 'imported.xrefLabelsApplied.v1';
+  let applied: Record<string, string> = {};
+  let raw: string | null = null;
+  try { raw = localStorage.getItem(KEY); } catch { /* private mode */ }
+  if (raw) { try { applied = JSON.parse(raw); } catch { applied = {}; } }
+  const firstRun = !raw;
+
+  for (const r of subs as any[]) {
+    const cx = Array.isArray(r.community_xrefs) ? r.community_xrefs[0] : r.community_xrefs;
+    if (!cx || !r.local_xref_id) continue;
+    if (firstRun) { applied[r.community_xref_id] = cx.updated_at; continue; }
+    if (applied[r.community_xref_id] === cx.updated_at) continue;
+    try {
+      const { data: local } = await supabase.from('xrefs').select('id, label').eq('id', r.local_xref_id).maybeSingle();
+      if (local && (local.label ?? null) !== (cx.label ?? null)) {
+        const { error } = await supabase.from('xrefs')
+          .update({ label: cx.label ?? null, updated_at: new Date().toISOString() }).eq('id', r.local_xref_id);
+        if (error) throw error;
+      }
+      applied[r.community_xref_id] = cx.updated_at;
+    } catch { /* retried next pass */ }
+  }
+  try { localStorage.setItem(KEY, JSON.stringify(applied)); } catch { /* best effort */ }
+}

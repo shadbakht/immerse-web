@@ -181,7 +181,7 @@ export default function HomePanel({ userId, onOpenBook, onTabChange }: HomePanel
 
             {/* Recently read */}
             <h2 className="text-sm font-semibold text-gray-400 dark:text-[#5C7A8E] uppercase tracking-widest mb-4">
-              {t('home.recentlyViewed')}
+              {t('common.openInReader')}
             </h2>
             {!userId ? (
               <div className="bg-white dark:bg-[#1B2A38] rounded-2xl border border-gray-100 dark:border-[#2D4050] shadow-sm px-6 py-8 text-center">
@@ -201,7 +201,7 @@ export default function HomePanel({ userId, onOpenBook, onTabChange }: HomePanel
               <div className="space-y-1.5">
                 {recentBooks.map(book => {
                   const menuOptions: MenuOption[] = [{
-                    label: t('home.removeFromRecent'),
+                    label: t('common.remove'),
                     icon: '✕',
                     color: 'danger',
                     onClick: () => handleRemoveRecentBook(book.bookId),

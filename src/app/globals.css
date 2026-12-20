@@ -362,6 +362,22 @@ body {
   letter-spacing: 0;
 }
 
+/* Saved-place bookmark: pinned in the right margin to the spot the last
+   progress save landed on; it moves only when a new save is made. */
+.reader-page .place-mark {
+  position: absolute;
+  inset-inline-end: calc(-1 * var(--reader-gutter) + 2px);
+  width: 15px;
+  height: 25px;
+  background: var(--reader-fg);
+  opacity: 0.62;
+  clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 50% 74%, 0% 100%);
+  pointer-events: none;
+  user-select: none;
+  animation: place-mark-in 0.4s ease;
+}
+@keyframes place-mark-in { from { opacity: 0; } to { opacity: 0.62; } }
+
 /* Antialiasing thins serif stems: crisper on a dark ground, anaemic on a light
    one. Applied per theme rather than globally — this is the difference people
    notice and cannot name when a reader looks "sharper". */
