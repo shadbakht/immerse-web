@@ -6,7 +6,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 //     afterwards nothing would link the person to what they are being charged
 //     for. If this fails, nothing is deleted and they can try again.
 //  2. delete_account(), the database function that removes every row.
-//     (App versions up to 1.8.9 build 184 call it directly, without step 1.)
+//     (App versions up to 1.8.9 build 184 call it directly, without step 1,
+//     so it refuses anyone whose web subscription is still running.)
 //  3. Uploaded files, which the database function cannot reach.
 
 const FILE_BUCKETS = ['avatars', 'user-imports'];
@@ -39,7 +40,16 @@ export async function deleteAccountEverywhere({ userId, userClient, admin, getSt
   const { data: billing, error: billingError } = await admin
     .from('billing').select('stripe_customer_id').eq('user_id', userId).maybeSingle();
   if (billingError) throw billingError;
-  if (billing?.stripe_customer_id) await stopStripeBilling(getStripe(), billing.stripe_customer_id);
+  if (billing?.stripe_customer_id) {
+    await stopStripeBilling(getStripe(), billing.stripe_customer_id);
+    // delete_account() refuses while the profile says a web subscription is
+    // running, and Stripe's own webhook may be seconds away. (A lifetime
+    // purchase is not a subscription and is left as it is.)
+    const { error: statusError } = await admin
+      .from('profiles').update({ stripe_subscription_status: 'canceled' })
+      .eq('id', userId).neq('stripe_subscription_status', 'lifetime');
+    if (statusError) throw statusError;
+  }
 
   const { error } = await userClient.rpc('delete_account');
   if (error) throw error;
