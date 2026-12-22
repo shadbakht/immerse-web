@@ -53,10 +53,12 @@ interface Props {
   fontOptions: { key: FontSize; size: number }[];
   /** Off over an open book, where the page itself is the preview. */
   showSpecimen?: boolean;
+  /** Off where the page around it already carries the title. */
+  showTitle?: boolean;
 }
 
 export default function AppearanceSection({
-  supabase, userId, fontSize, onFontChange, fontOptions, showSpecimen = true,
+  supabase, userId, fontSize, onFontChange, fontOptions, showSpecimen = true, showTitle = true,
 }: Props) {
   const { t } = useTranslation();
   const { contentLanguage } = useLanguage();
@@ -108,11 +110,11 @@ export default function AppearanceSection({
 
   return (
     <section className={CARD}>
-      <div className={CARD_HEAD}>{t('settings.readerAppearance')}</div>
+      {showTitle && <div className={CARD_HEAD}>{t('settings.readerAppearance')}</div>}
 
       {/* ── Live specimen. Unlike mobile's, this one CAN use the real webfont:
              the same @font-face rules that serve the reader serve this page. */}
-      {showSpecimen && <div className="px-5 pt-4">
+      {showSpecimen && <div className="px-5 py-4">
         <div
           className="appearance-specimen relative overflow-hidden rounded-xl border px-6 py-5"
           lang={contentLanguage}
@@ -177,6 +179,60 @@ export default function AppearanceSection({
         </div>
       </div>}
 
+      {/* ── Page colour ── */}
+      <Group label={t('appearance.theme')}>
+        <div className="grid grid-cols-3 gap-2">
+          {THEME_KEYS.map(key => {
+            const p = resolveTheme(key, isDark());
+            const on = prefs.theme === key;
+            return (
+              <button
+                key={key}
+                onClick={() => update({ theme: key })}
+                className="flex flex-col items-center gap-1.5"
+              >
+                <span
+                  className={`w-full h-12 rounded-xl flex items-center justify-center text-[15px] font-semibold border ${
+                    on
+                      ? 'border-[2.5px] border-[#1B6B7B] dark:border-[#2D9DB3]'
+                      : 'border-gray-300/70 dark:border-white/15'
+                  }`}
+                  style={{ background: p.bg, color: p.fg }}
+                >
+                  Aa
+                </span>
+                <span className={`text-[11px] ${on ? 'text-[#1B6B7B] dark:text-[#2D9DB3] font-semibold' : 'text-gray-500 dark:text-[#8FA4B8]'}`}>
+                  {key === 'system'
+                    ? t('appearance.themeSystem')
+                    : t(`appearance.theme${cap(key)}` as TranslationKey)}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </Group>
+
+      {/* ── Text size. NOT part of reader_prefs — it lives in
+             profiles.font_size and drives quote text on every screen. ── */}
+      <Group label={t('appearance.textSize')}>
+        <div className="flex gap-2">
+          {fontOptions.map(({ key, size }) => (
+            <button
+              key={key}
+              onClick={() => onFontChange(key)}
+              className={`flex-1 py-2.5 rounded-xl border transition-colors ${
+                fontSize === key ? PILL_ON : PILL_OFF
+              }`}
+            >
+              {/* The code renders at the step it names, so the row reads as a ramp. */}
+              <span className="font-semibold tracking-wide" style={{ fontSize: Math.min(size, 20) }}>
+                {t(`appearance.textSize${key}` as TranslationKey)}
+              </span>
+            </button>
+          ))}
+        </div>
+      </Group>
+
       {/* ── Typeface ── */}
       <Group label={t('appearance.typeface')}>
         <div className="grid grid-cols-2 gap-2">
@@ -196,27 +252,6 @@ export default function AppearanceSection({
               </span>
               <span className="block text-[11px] opacity-70 mt-0.5 leading-snug">
                 {t(f.blurbKey as TranslationKey)}
-              </span>
-            </button>
-          ))}
-        </div>
-      </Group>
-
-      {/* ── Text size. NOT part of reader_prefs — it lives in
-             profiles.font_size and drives quote text on every screen. ── */}
-      <Group label={t('appearance.textSize')}>
-        <div className="flex gap-2">
-          {fontOptions.map(({ key, size }) => (
-            <button
-              key={key}
-              onClick={() => onFontChange(key)}
-              className={`flex-1 py-2.5 rounded-xl border transition-colors ${
-                fontSize === key ? PILL_ON : PILL_OFF
-              }`}
-            >
-              {/* The code renders at the step it names, so the row reads as a ramp. */}
-              <span className="font-semibold tracking-wide" style={{ fontSize: Math.min(size, 20) }}>
-                {t(`appearance.textSize${key}` as TranslationKey)}
               </span>
             </button>
           ))}
@@ -257,39 +292,6 @@ export default function AppearanceSection({
           value={prefs.justify}
           onChange={v => update({ justify: v })}
         />
-      </Group>
-
-      {/* ── Page colour ── */}
-      <Group label={t('appearance.theme')}>
-        <div className="grid grid-cols-3 gap-2">
-          {THEME_KEYS.map(key => {
-            const p = resolveTheme(key, isDark());
-            const on = prefs.theme === key;
-            return (
-              <button
-                key={key}
-                onClick={() => update({ theme: key })}
-                className="flex flex-col items-center gap-1.5"
-              >
-                <span
-                  className={`w-full h-12 rounded-xl flex items-center justify-center text-[15px] font-semibold border ${
-                    on
-                      ? 'border-[2.5px] border-[#1B6B7B] dark:border-[#2D9DB3]'
-                      : 'border-gray-300/70 dark:border-white/15'
-                  }`}
-                  style={{ background: p.bg, color: p.fg }}
-                >
-                  Aa
-                </span>
-                <span className={`text-[11px] ${on ? 'text-[#1B6B7B] dark:text-[#2D9DB3] font-semibold' : 'text-gray-500 dark:text-[#8FA4B8]'}`}>
-                  {key === 'system'
-                    ? t('appearance.themeSystem')
-                    : t(`appearance.theme${cap(key)}` as TranslationKey)}
-                </span>
-              </button>
-            );
-          })}
-        </div>
       </Group>
 
       {/* ── Fine tuning ── */}

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { isInTrial } from '@/lib/proStatus';
 import { FONT_OPTIONS, applyFontSize, DEFAULT_FONT_SIZE, type FontSize } from '@/lib/fontSize';
@@ -43,8 +44,6 @@ const PROVIDERS = [
 
 const CARD =
   'bg-white dark:bg-[#1B2A38] rounded-2xl border border-gray-100 dark:border-[#2D4050] shadow-sm overflow-hidden';
-const CARD_HEAD =
-  'px-5 py-3 border-b border-gray-100 dark:border-[#2D4050] text-xs font-bold tracking-widest uppercase text-gray-400 dark:text-[#5C7A8E]';
 // A label/action row inside a card: whole row is the link or button.
 const ROW =
   'px-5 py-4 flex items-center justify-between gap-3 border-b border-gray-50 dark:border-[#2D4050]/60 hover:bg-gray-50 dark:hover:bg-[#243040] transition-colors';
@@ -70,12 +69,53 @@ function initialsFor(fullName?: string | null, username?: string | null) {
   return u ? u[0].toUpperCase() : '';
 }
 
+// The parts of Settings with a list or many controls open as pages of their own.
+type Page = 'appearance' | 'language' | 'login' | 'blocked';
+const PAGE_TITLES = {
+  appearance: 'settings.readerAppearance',
+  language: 'settings.appLanguage',
+  login: 'settings.signInMethods',
+  blocked: 'moderation.blockedUsers',
+} as const satisfies Record<Page, TranslationKey>;
+
+/** "Email · Google": the ways this account can log in. */
+function loginMethodNames(user: User, t: (key: TranslationKey) => string) {
+  const linked = new Set((user.identities ?? []).map(i => i.provider));
+  return [
+    ...(linked.has('email') ? [t('settings.providerEmail')] : []),
+    ...PROVIDERS.filter(p => linked.has(p.id)).map(p => p.label),
+  ].join(' · ');
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section>
+      <h2 className="ms-1 mb-2 text-xs font-bold tracking-widest uppercase text-gray-400 dark:text-[#5C7A8E]">{title}</h2>
+      <div className={CARD}>{children}</div>
+    </section>
+  );
+}
+
+function NavRow({ label, sub, value, onClick }: { label: string; sub?: string; value?: string; onClick: () => void }) {
+  return (
+    <button onClick={onClick} className={`${ROW} w-full text-start last:border-b-0`}>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm text-gray-700 dark:text-[#D2DCE8]">{label}</span>
+        {sub && <span className="block text-xs text-gray-400 dark:text-[#5C7A8E] mt-0.5">{sub}</span>}
+      </span>
+      {value && <span className="text-sm text-gray-500 dark:text-[#8FA4B8]">{value}</span>}
+      <span className="text-lg leading-none text-gray-400 dark:text-[#5C7A8E] rtl:-scale-x-100" aria-hidden>›</span>
+    </button>
+  );
+}
+
 interface SettingsPanelProps {
   user: User | null;
 }
 
 export default function SettingsPanel({ user }: SettingsPanelProps) {
   const supabase = createClient();
+  const router = useRouter();
   const { t } = useTranslation();
   const { uiLanguage, setUiLanguage } = useLanguage();
   const isGuest = !user;
@@ -100,6 +140,8 @@ export default function SettingsPanel({ user }: SettingsPanelProps) {
   const [loading, setLoading] = useState(!isGuest);
   const [justUpgraded, setJustUpgraded] = useState(false);
   const [showIntro, setShowIntro] = useState(false);
+  const [page, setPage] = useState<Page | null>(null);
+  const openPage = (p: Page) => { setLinkNotice(null); setPage(p); };
   const [connecting, setConnecting] = useState<string | null>(null);
   // Result of a Settings → Sign-in Methods round trip, read back from the URL
   // the provider redirected to (?linked=google or ?link_error=…).
@@ -118,6 +160,7 @@ export default function SettingsPanel({ user }: SettingsPanelProps) {
       setJustUpgraded(qs.get('upgraded') === '1');
       const linked = PROVIDERS.find(p => p.id === qs.get('linked'));
       const linkError = qs.get('link_error');
+      if (linked) setPage('login');   // show the result where it was asked for
       if (linkError && linked) {
         setLinkNotice({
           ok: false,
@@ -275,15 +318,127 @@ export default function SettingsPanel({ user }: SettingsPanelProps) {
     }
   }
 
+  async function handleSignOut() {
+    await supabase.auth.signOut();
+    router.push('/login');
+    router.refresh();
+  }
+
   function handleColorModeChange(mode: ColorMode) {
     setColorMode(mode);
     applyColorMode(mode);   // toggles .dark on <html> + persists to localStorage
   }
 
 
+  if (page) {
+    const title = t(PAGE_TITLES[page]);
+    return (
+      <div key={page} className="h-full overflow-y-auto">
+        <div className="max-w-[680px] mx-auto px-4 sm:px-8 py-10">
+          <div className="flex items-center gap-2 mb-6">
+            <button
+              onClick={() => setPage(null)}
+              aria-label={t('common.back')}
+              title={t('common.back')}
+              className="w-9 h-9 -ms-2 flex items-center justify-center rounded-lg text-2xl leading-none text-gray-500 dark:text-[#8FA4B8] hover:bg-gray-100 dark:hover:bg-[#243040] transition-colors"
+            >
+              <span className="rtl:-scale-x-100" aria-hidden>‹</span>
+            </button>
+            <h1 className="text-2xl font-semibold text-gray-900 dark:text-[#E2EAF2]">{title}</h1>
+          </div>
+
+          {page === 'appearance' && (
+            <AppearanceSection
+              supabase={supabase}
+              userId={user?.id ?? null}
+              fontSize={fontSize}
+              onFontChange={handleFontChange}
+              fontOptions={FONT_OPTIONS}
+              showTitle={false}
+            />
+          )}
+
+          {page === 'language' && (
+            <>
+              <p className="text-sm text-gray-500 dark:text-[#8FA4B8] mb-4">{t('settings.appLanguageHint')}</p>
+              <div className={`${CARD} px-5 py-2`}>
+                <div role="radiogroup" className="flex flex-col">
+                  {APP_LANGUAGES.map(({ code, label }) => {
+                    const active = uiLanguage === code;
+                    return (
+                      <button
+                        key={code}
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => setUiLanguage(code)}
+                        className={`flex items-center justify-between gap-3 py-2.5 text-start text-sm transition-colors ${
+                          active
+                            ? 'text-[#1B6B7B] dark:text-[#2D9DB3] font-semibold'
+                            : 'text-gray-600 dark:text-[#8FA4B8] hover:text-gray-900 dark:hover:text-[#D2DCE8]'
+                        }`}
+                      >
+                        <span>{label}</span>
+                        {active && (
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                               stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"
+                               strokeLinejoin="round" aria-hidden="true" className="shrink-0">
+                            <path d="M20 6 9 17l-5-5" />
+                          </svg>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </>
+          )}
+
+          {page === 'login' && user && (() => { const linked = new Set((user.identities ?? []).map(i => i.provider)); return (
+            <>
+              <p className="text-sm text-gray-500 dark:text-[#8FA4B8] mb-4">{t('settings.signInMethodsHint')}</p>
+              <section className={CARD}>
+                  {linkNotice && (
+                    <p className={`px-5 pt-3 text-sm ${linkNotice.ok ? 'text-green-600 dark:text-green-400' : 'text-red-500 dark:text-red-400'}`}>
+                      {linkNotice.text}
+                    </p>
+                  )}
+                  {linked.has('email') && (
+                    <div className="px-5 py-4 flex items-center justify-between gap-3 border-b border-gray-50 dark:border-[#2D4050]/60">
+                      <span className="text-sm text-gray-700 dark:text-[#D2DCE8]">{t('settings.providerEmail')}</span>
+                      <span className="text-sm text-gray-500 dark:text-[#8FA4B8] truncate">{user.email}</span>
+                    </div>
+                  )}
+                  {PROVIDERS.map(p => (
+                    <div key={p.id} className="px-5 py-4 flex items-center justify-between gap-3 border-b last:border-b-0 border-gray-50 dark:border-[#2D4050]/60">
+                      <span className="text-sm text-gray-700 dark:text-[#D2DCE8]">{p.label}</span>
+                      {linked.has(p.id) ? (
+                        <span className="text-sm text-gray-500 dark:text-[#8FA4B8]">{t('settings.connected')}</span>
+                      ) : (
+                        <button
+                          onClick={() => handleConnect(p.id)}
+                          disabled={!!connecting}
+                          className="text-sm font-semibold text-[#1B6B7B] dark:text-[#2D9DB3] hover:underline disabled:opacity-50"
+                        >
+                          {connecting === p.id ? t('common.pleaseWait') : t('settings.connect')}
+                        </button>
+                      )}
+                    </div>
+                  ))}
+              </section>
+            </>
+          ); })()}
+
+          {page === 'blocked' && user && (
+            <BlockedUsersSection userId={user.id} cardClass={CARD} />
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="h-full overflow-y-auto">
-      <div className="max-w-lg mx-auto px-8 py-10">
+      <div className="max-w-[680px] mx-auto px-4 sm:px-8 py-10">
         <h1 className="text-2xl font-semibold text-gray-900 dark:text-[#E2EAF2] mb-8">{t('nav.settings')}</h1>
 
         {/* Profile header — mirrors mobile's avatar + name/Edit atop Settings
@@ -429,15 +584,12 @@ export default function SettingsPanel({ user }: SettingsPanelProps) {
           <div className="space-y-6">
 
             {/* Account */}
-            <section className="bg-white dark:bg-[#1B2A38] rounded-2xl border border-gray-100 dark:border-[#2D4050] shadow-sm overflow-hidden">
-              <div className="px-5 py-3 border-b border-gray-100 dark:border-[#2D4050]">
-                <span className="text-xs font-bold tracking-widest uppercase text-gray-400 dark:text-[#5C7A8E]">{t('settings.account')}</span>
-              </div>
+            <Section title={t('settings.account')}>
 
               {/* Plan */}
-              <div className={`px-5 py-4 ${!isGuest && !isPro ? 'border-b border-gray-50 dark:border-[#2D4050]/60' : ''}`}>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs text-gray-400 dark:text-[#5C7A8E] w-24 shrink-0">{t('settings.plan')}</span>
+              <div className={`px-5 py-4 ${!isGuest ? 'border-b border-gray-50 dark:border-[#2D4050]/60' : ''}`}>
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                  <span className="text-sm text-gray-700 dark:text-[#D2DCE8]">{t('settings.plan')}</span>
                   <div className="flex items-center gap-3">
                     <span className={`text-sm font-semibold ${isPro ? 'text-[#1B6B7B] dark:text-[#2D9DB3]' : 'text-gray-500 dark:text-[#8FA4B8]'}`}>
                       {isGuest ? t('settings.planGuest')
@@ -476,7 +628,7 @@ export default function SettingsPanel({ user }: SettingsPanelProps) {
                   card. Guest excluded (no account to attach a purchase to,
                   sign in first — the pill above already covers that case). */}
               {!isGuest && !isPro && (
-                <div className="px-5 py-4">
+                <div className="px-5 py-4 border-b border-gray-50 dark:border-[#2D4050]/60">
                   <p className="text-xs text-gray-500 dark:text-[#8FA4B8] leading-relaxed mb-3">{t('settings.upgradeBlurb', { price: webProPrice(uiLanguage) })}</p>
                   <button
                     onClick={handleUpgrade}
@@ -487,76 +639,27 @@ export default function SettingsPanel({ user }: SettingsPanelProps) {
                   </button>
                 </div>
               )}
-            </section>
 
-            {/* Sign-in Methods (2026-10-21) — connect another provider to the
-                account you're in, so a different provider email can't open a
-                second, empty account. Mirrors mobile's section. */}
-            {!isGuest && user && (() => {
-              const linked = new Set((user.identities ?? []).map(i => i.provider));
-              return (
-                <section className={CARD}>
-                  <div className={CARD_HEAD}>{t('settings.signInMethods')}</div>
-                  <p className="px-5 pt-4 text-xs text-gray-500 dark:text-[#8FA4B8]">{t('settings.signInMethodsHint')}</p>
-                  {linkNotice && (
-                    <p className={`px-5 pt-3 text-sm ${linkNotice.ok ? 'text-green-600 dark:text-green-400' : 'text-red-500 dark:text-red-400'}`}>
-                      {linkNotice.text}
-                    </p>
-                  )}
-                  {linked.has('email') && (
-                    <div className="px-5 py-4 flex items-center justify-between gap-3 border-b border-gray-50 dark:border-[#2D4050]/60">
-                      <span className="text-sm text-gray-700 dark:text-[#D2DCE8]">{t('settings.providerEmail')}</span>
-                      <span className="text-sm text-gray-500 dark:text-[#8FA4B8] truncate">{user.email}</span>
-                    </div>
-                  )}
-                  {PROVIDERS.map(p => (
-                    <div key={p.id} className="px-5 py-4 flex items-center justify-between gap-3 border-b last:border-b-0 border-gray-50 dark:border-[#2D4050]/60">
-                      <span className="text-sm text-gray-700 dark:text-[#D2DCE8]">{p.label}</span>
-                      {linked.has(p.id) ? (
-                        <span className="text-sm text-gray-500 dark:text-[#8FA4B8]">{t('settings.connected')}</span>
-                      ) : (
-                        <button
-                          onClick={() => handleConnect(p.id)}
-                          disabled={!!connecting}
-                          className="text-sm font-semibold text-[#1B6B7B] dark:text-[#2D9DB3] hover:underline disabled:opacity-50"
-                        >
-                          {connecting === p.id ? t('common.pleaseWait') : t('settings.connect')}
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                </section>
-              );
-            })()}
+              {!isGuest && user && (
+                <>
+                  <NavRow label={t('settings.signInMethods')} sub={loginMethodNames(user, t)} onClick={() => openPage('login')} />
+                  <NavRow label={t('moderation.blockedUsers')} onClick={() => openPage('blocked')} />
+                </>
+              )}
+            </Section>
 
-            {/* Discover blocks (Apple 1.2) — made from Discover's "⋮", undone here. */}
-            {!isGuest && user && <BlockedUsersSection userId={user.id} cardClass={CARD} headClass={CARD_HEAD} />}
+            {/* Same order as mobile (src/screens/SettingsScreen.js), 2026-12-21:
+                Account → Reading → Daily Readings → App → Help → About → Sign out. Mobile also
+                has Read Aloud Voice, Daily Readings, Keep screen on and Library
+                Languages; web has none of those features. Light/Dark stays
+                here, not in Reader Appearance: it changes every screen, not the
+                page (owner's call). */}
 
-            {/* Reorganized 2026-10-18 to match mobile's Settings order, grouped
-                by what a setting affects: Reader Appearance (the page) → App
-                (every screen) → Help → About. Mobile also has Read Aloud Voice,
-                Library and Daily Readings sections; web has none of those
-                features, so it has no section for them. */}
+            <Section title={t('settings.sectionReading')}>
+              <NavRow label={t('settings.readerAppearance')} sub={t('appearance.navHint')} onClick={() => openPage('appearance')} />
+            </Section>
 
-            {/* Reader Appearance — font size, typeface, line spacing, margins,
-                justification, paragraph style and page colour. Mirrors
-                mobile's Reader Appearance screen and shares its scales via
-                lib/readerTypography. The light/dark app theme moved out to the
-                App section below: it changes every screen, not the page. */}
-            <AppearanceSection
-              supabase={supabase}
-              userId={user?.id ?? null}
-              fontSize={fontSize}
-              onFontChange={handleFontChange}
-              fontOptions={FONT_OPTIONS}
-            />
-
-            {/* App — the light/dark theme and the INTERFACE language. Which
-                library you read is a separate control in the Library header, as
-                on mobile; web streams every library from the server, so unlike
-                mobile there is no download to manage here. */}
-            <section className={CARD}>
-              <div className={CARD_HEAD}>{t('settings.sectionApp')}</div>
+            <Section title={t('settings.sectionApp')}>
               <div className="px-5 py-4 border-b border-gray-50 dark:border-[#2D4050]/60">
                 <div className="text-sm text-gray-700 dark:text-[#D2DCE8] mb-1">{t('appearance.appTheme')}</div>
                 <p className="text-xs text-gray-400 dark:text-[#5C7A8E] mb-3">{t('settings.appThemeHint')}</p>
@@ -578,48 +681,15 @@ export default function SettingsPanel({ user }: SettingsPanelProps) {
                   ))}
                 </div>
               </div>
-              <div className="px-5 py-4">
-                <div className="text-sm text-gray-700 dark:text-[#D2DCE8] mb-1">{t('settings.appLanguage')}</div>
-                <p className="text-xs text-gray-400 dark:text-[#5C7A8E] mb-3">
-                  {t('settings.appLanguageHint')}
-                </p>
-                {/* A checkable list, not a segmented row: equal-width segments
-                    only fit two or three labels, and "Français"/"Русский"/"فارسی"
-                    would be squeezed once the library grows past a handful of
-                    languages. Mirrors the mobile Settings list. */}
-                <div role="radiogroup" className="flex flex-col">
-                  {APP_LANGUAGES.map(({ code, label }) => {
-                    const active = uiLanguage === code;
-                    return (
-                      <button
-                        key={code}
-                        role="radio"
-                        aria-checked={active}
-                        onClick={() => setUiLanguage(code)}
-                        className={`flex items-center justify-between gap-3 py-2.5 text-start text-sm transition-colors ${
-                          active
-                            ? 'text-[#1B6B7B] dark:text-[#2D9DB3] font-semibold'
-                            : 'text-gray-600 dark:text-[#8FA4B8] hover:text-gray-900 dark:hover:text-[#D2DCE8]'
-                        }`}
-                      >
-                        <span>{label}</span>
-                        {active && (
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-                               stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"
-                               strokeLinejoin="round" aria-hidden="true" className="shrink-0">
-                            <path d="M20 6 9 17l-5-5" />
-                          </svg>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </section>
+              <NavRow
+                label={t('settings.appLanguage')}
+                value={APP_LANGUAGES.find(l => l.code === uiLanguage)?.label}
+                onClick={() => openPage('language')}
+              />
+            </Section>
 
             {/* Help */}
-            <section className={CARD}>
-              <div className={CARD_HEAD}>{t('settings.help')}</div>
+            <Section title={t('settings.help')}>
               <a
                 href={FEATURE_VIDEO_URL}
                 target="_blank"
@@ -637,11 +707,10 @@ export default function SettingsPanel({ user }: SettingsPanelProps) {
                 <span className="text-sm text-gray-700 dark:text-[#D2DCE8]">{t('settings.contactSupport')}</span>
                 <span className="text-sm text-[#1B6B7B] dark:text-[#2D9DB3]">{SUPPORT_EMAIL}</span>
               </a>
-            </section>
+            </Section>
 
             {/* About */}
-            <section className={CARD}>
-              <div className={CARD_HEAD}>{t('settings.about')}</div>
+            <Section title={t('settings.about')}>
               <div className="px-5 py-4 flex items-center justify-between border-b border-gray-50 dark:border-[#2D4050]/60">
                 <span className="text-sm text-gray-700 dark:text-[#D2DCE8]">{t('settings.version')}</span>
                 <span className="text-sm text-gray-500 dark:text-[#8FA4B8]">{APP_VERSION}</span>
@@ -655,7 +724,17 @@ export default function SettingsPanel({ user }: SettingsPanelProps) {
                 <span className="text-sm text-gray-700 dark:text-[#D2DCE8]">{t('settings.legal')}</span>
                 <span className="text-sm text-[#1B6B7B] dark:text-[#2D9DB3]">{t('settings.viewExternal')}</span>
               </a>
-            </section>
+            </Section>
+
+            {user ? (
+              <button onClick={handleSignOut} className={`${CARD} block w-full px-5 py-4 text-start text-sm font-semibold text-[#1B6B7B] dark:text-[#2D9DB3] hover:bg-gray-50 dark:hover:bg-[#243040] transition-colors`}>
+                {t('nav.signOut')}
+              </button>
+            ) : (
+              <a href="/login" className={`${CARD} block px-5 py-4 text-sm font-semibold text-[#1B6B7B] dark:text-[#2D9DB3] hover:bg-gray-50 dark:hover:bg-[#243040] transition-colors`}>
+                {t('home.signInCreate')}
+              </a>
+            )}
 
           </div>
         )}

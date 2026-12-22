@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from '@/contexts/LanguageProvider';
 import { fetchBlockedProfiles, unblockUser, type BlockedProfile } from '@/lib/moderation';
 
-export function BlockedUsersSection({ userId, cardClass, headClass }: { userId: string; cardClass: string; headClass: string }) {
+export function BlockedUsersSection({ userId, cardClass }: { userId: string; cardClass: string }) {
   const { t } = useTranslation();
   const [list, setList] = useState<BlockedProfile[] | null>(null);
 
@@ -28,7 +28,6 @@ export function BlockedUsersSection({ userId, cardClass, headClass }: { userId: 
 
   return (
     <section className={cardClass}>
-      <div className={headClass}>{t('moderation.blockedUsers')}</div>
       {list === null ? (
         <p className="px-5 py-4 text-sm text-gray-400 dark:text-[#5C7A8E]">…</p>
       ) : list.length === 0 ? (
