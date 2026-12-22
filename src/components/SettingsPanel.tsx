@@ -70,10 +70,9 @@ function initialsFor(fullName?: string | null, username?: string | null) {
 }
 
 // The parts of Settings with a list or many controls open as pages of their own.
-type Page = 'appearance' | 'language' | 'login' | 'blocked';
+type Page = 'appearance' | 'login' | 'blocked';
 const PAGE_TITLES = {
   appearance: 'settings.readerAppearance',
-  language: 'settings.appLanguage',
   login: 'settings.signInMethods',
   blocked: 'moderation.blockedUsers',
 } as const satisfies Record<Page, TranslationKey>;
@@ -106,6 +105,26 @@ function NavRow({ label, sub, value, onClick }: { label: string; sub?: string; v
       {value && <span className="text-sm text-gray-500 dark:text-[#8FA4B8]">{value}</span>}
       <span className="text-lg leading-none text-gray-400 dark:text-[#5C7A8E] rtl:-scale-x-100" aria-hidden>›</span>
     </button>
+  );
+}
+
+/** A row that opens in place, closed at first, showing the current choice while closed. */
+function ExpandRow({ label, value, children }: { label: string; value?: string; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div>
+      <button onClick={() => setOpen(o => !o)} aria-expanded={open} className={`${ROW} w-full text-start border-b-0`}>
+        <span className="min-w-0 flex-1 text-sm text-gray-700 dark:text-[#D2DCE8]">{label}</span>
+        {value && !open && <span className="text-sm text-gray-500 dark:text-[#8FA4B8]">{value}</span>}
+        <span
+          className={`text-lg leading-none text-gray-400 dark:text-[#5C7A8E] transition-transform ${open ? 'rotate-90' : 'rtl:-scale-x-100'}`}
+          aria-hidden
+        >
+          ›
+        </span>
+      </button>
+      {open && <div className="ps-8 pe-5 pb-3">{children}</div>}
+    </div>
   );
 }
 
@@ -356,41 +375,6 @@ export default function SettingsPanel({ user }: SettingsPanelProps) {
               fontOptions={FONT_OPTIONS}
               showTitle={false}
             />
-          )}
-
-          {page === 'language' && (
-            <>
-              <p className="text-sm text-gray-500 dark:text-[#8FA4B8] mb-4">{t('settings.appLanguageHint')}</p>
-              <div className={`${CARD} px-5 py-2`}>
-                <div role="radiogroup" className="flex flex-col">
-                  {APP_LANGUAGES.map(({ code, label }) => {
-                    const active = uiLanguage === code;
-                    return (
-                      <button
-                        key={code}
-                        role="radio"
-                        aria-checked={active}
-                        onClick={() => setUiLanguage(code)}
-                        className={`flex items-center justify-between gap-3 py-2.5 text-start text-sm transition-colors ${
-                          active
-                            ? 'text-[#1B6B7B] dark:text-[#2D9DB3] font-semibold'
-                            : 'text-gray-600 dark:text-[#8FA4B8] hover:text-gray-900 dark:hover:text-[#D2DCE8]'
-                        }`}
-                      >
-                        <span>{label}</span>
-                        {active && (
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-                               stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"
-                               strokeLinejoin="round" aria-hidden="true" className="shrink-0">
-                            <path d="M20 6 9 17l-5-5" />
-                          </svg>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </>
           )}
 
           {page === 'login' && user && (() => { const linked = new Set((user.identities ?? []).map(i => i.provider)); return (
@@ -681,11 +665,39 @@ export default function SettingsPanel({ user }: SettingsPanelProps) {
                   ))}
                 </div>
               </div>
-              <NavRow
+              <ExpandRow
                 label={t('settings.appLanguage')}
                 value={APP_LANGUAGES.find(l => l.code === uiLanguage)?.label}
-                onClick={() => openPage('language')}
-              />
+              >
+                <p className="text-xs text-gray-400 dark:text-[#5C7A8E] mb-1">{t('settings.appLanguageHint')}</p>
+                <div role="radiogroup" className="flex flex-col">
+                  {APP_LANGUAGES.map(({ code, label }) => {
+                    const active = uiLanguage === code;
+                    return (
+                      <button
+                        key={code}
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => setUiLanguage(code)}
+                        className={`flex items-center justify-between gap-3 py-2.5 text-start text-sm transition-colors ${
+                          active
+                            ? 'text-[#1B6B7B] dark:text-[#2D9DB3] font-semibold'
+                            : 'text-gray-600 dark:text-[#8FA4B8] hover:text-gray-900 dark:hover:text-[#D2DCE8]'
+                        }`}
+                      >
+                        <span>{label}</span>
+                        {active && (
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                               stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"
+                               strokeLinejoin="round" aria-hidden="true" className="shrink-0">
+                            <path d="M20 6 9 17l-5-5" />
+                          </svg>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </ExpandRow>
             </Section>
 
             {/* Help */}
