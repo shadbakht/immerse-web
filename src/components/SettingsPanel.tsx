@@ -20,6 +20,7 @@ import type { User } from '@supabase/supabase-js';
 import pkg from '../../package.json';
 import { containsObjectionable, isObjectionableError } from '@/lib/moderation';
 import { BlockedUsersSection } from './BlockedUsersSection';
+import { DeleteAccountDialog } from './DeleteAccountDialog';
 
 // Alphabetical by language code, so this "App Language" list matches the order
 // of the library's content-language switcher (LibraryPanel's availableLanguages).
@@ -163,6 +164,7 @@ export default function SettingsPanel({ user }: SettingsPanelProps) {
   const [justUpgraded, setJustUpgraded] = useState(false);
   const [showIntro, setShowIntro] = useState(false);
   const [page, setPage] = useState<Page | null>(null);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const openPage = (p: Page) => { setLinkNotice(null); setPage(p); };
   const [connecting, setConnecting] = useState<string | null>(null);
   // Result of a Settings → Sign-in Methods round trip, read back from the URL
@@ -344,6 +346,16 @@ export default function SettingsPanel({ user }: SettingsPanelProps) {
     await supabase.auth.signOut();
     router.push('/login');
     router.refresh();
+  }
+
+  async function handleDeleteAccount() {
+    const res = await fetch('/api/account/delete', { method: 'POST' });
+    // Not just res.ok: an expired session is redirected to a login page that loads fine.
+    const body = res.ok ? await res.json().catch(() => null) : null;
+    if (body?.deleted !== true) throw new Error('delete_failed');
+    // The account is gone; this only clears the session left in this browser.
+    await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+    window.location.href = '/login';
   }
 
   function handleColorModeChange(mode: ColorMode) {
@@ -743,22 +755,38 @@ export default function SettingsPanel({ user }: SettingsPanelProps) {
               </a>
             </Section>
 
-            <Section title={t('settings.accountActions')}>
-              {user ? (
-                <button onClick={handleSignOut} className={`${ACTION_ROW} w-full`}>
-                  {t('nav.signOut')}
-                </button>
-              ) : (
-                <a href="/login" className={ACTION_ROW}>
-                  {t('home.signInCreate')}
-                </a>
+            <div>
+              <Section title={t('settings.accountActions')}>
+                {user ? (
+                  <button onClick={handleSignOut} className={`${ACTION_ROW} w-full`}>
+                    {t('nav.signOut')}
+                  </button>
+                ) : (
+                  <a href="/login" className={ACTION_ROW}>
+                    {t('home.signInCreate')}
+                  </a>
+                )}
+              </Section>
+              {/* A card of its own under Log Out, as on mobile: the irreversible one stays last. */}
+              {user && (
+                <div className={`${CARD} mt-3`}>
+                  <button
+                    onClick={() => setConfirmingDelete(true)}
+                    className="block w-full px-5 py-4 text-start text-sm font-semibold text-red-600 dark:text-red-400 hover:bg-gray-50 dark:hover:bg-[#243040] transition-colors"
+                  >
+                    {t('settings.deleteAccount')}
+                  </button>
+                </div>
               )}
-            </Section>
+            </div>
 
           </div>
         )}
       </div>
 
+      {confirmingDelete && (
+        <DeleteAccountDialog onDelete={handleDeleteAccount} onClose={() => setConfirmingDelete(false)} />
+      )}
       <Onboarding visible={showIntro} onClose={() => setShowIntro(false)} />
     </div>
   );

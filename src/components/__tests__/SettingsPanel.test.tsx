@@ -1,5 +1,5 @@
 /** @jest-environment jsdom */
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import type { User } from '@supabase/supabase-js';
 import SettingsPanel from '../SettingsPanel';
 
@@ -56,4 +56,27 @@ it('App language opens and closes in place, closed at first', async () => {
   expect(screen.getByText('Français')).toBeTruthy();
   fireEvent.click(row);
   expect(screen.queryByText('Français')).toBeNull();
+});
+
+it('Delete Account asks twice before calling the server, and says when it failed', async () => {
+  // A login page answering 200 must not pass for a deletion.
+  const fetchMock = jest.fn(async () => ({ ok: true, json: async () => { throw new Error('html'); } }));
+  global.fetch = fetchMock as never;
+  render(<SettingsPanel user={userAged(400)} />);
+  fireEvent.click(await screen.findByText('settings.deleteAccount'));
+  screen.getByText('settings.deleteAccountConfirm');
+  fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'settings.deleteAccount' }));
+  screen.getByText('settings.deleteAccountFinal');
+  expect(fetchMock).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText('settings.deletePermanently'));
+  expect(fetchMock).toHaveBeenCalledWith('/api/account/delete', { method: 'POST' });
+  await screen.findByRole('alert');
+  fireEvent.click(screen.getByText('common.cancel'));
+  expect(screen.queryByRole('alertdialog')).toBeNull();
+});
+
+it('guests have no Delete Account', async () => {
+  render(<SettingsPanel user={null} />);
+  await screen.findByText('settings.accountActions');
+  expect(screen.queryByText('settings.deleteAccount')).toBeNull();
 });
