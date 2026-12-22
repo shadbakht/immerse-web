@@ -5,7 +5,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 //  1. Stop the Stripe subscription. The billing row goes with the account, so
 //     afterwards nothing would link the person to what they are being charged
 //     for. If this fails, nothing is deleted and they can try again.
-//  2. delete_account(), the same database function mobile calls.
+//  2. delete_account(), the database function that removes every row.
+//     (App versions up to 1.8.9 build 184 call it directly, without step 1.)
 //  3. Uploaded files, which the database function cannot reach.
 
 const FILE_BUCKETS = ['avatars', 'user-imports'];
