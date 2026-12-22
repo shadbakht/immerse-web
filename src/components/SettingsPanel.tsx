@@ -48,6 +48,9 @@ const CARD =
 const ROW =
   'px-5 py-4 flex items-center justify-between gap-3 border-b border-gray-50 dark:border-[#2D4050]/60 hover:bg-gray-50 dark:hover:bg-[#243040] transition-colors';
 
+const ACTION_ROW =
+  'block px-5 py-4 text-start text-sm font-semibold text-[#1B6B7B] dark:text-[#2D9DB3] hover:bg-gray-50 dark:hover:bg-[#243040] transition-colors';
+
 // Module-level so the light/dark/system buttons can name themselves without a
 // switch at the call site.
 const APPEARANCE_KEYS = {
@@ -610,8 +613,10 @@ export default function SettingsPanel({ user }: SettingsPanelProps) {
               {/* Upgrade — used to be a small pill inline in the Plan row
                   above; now the full blurb + button, matching mobile's Account
                   card. Guest excluded (no account to attach a purchase to,
-                  sign in first — the pill above already covers that case). */}
-              {!isGuest && !isPro && (
+                  sign in first — the pill above already covers that case).
+                  A trial counts as isPro but hasn't paid, so it still gets the
+                  offer, same as mobile. */}
+              {!isGuest && (!isPro || isTrial) && (
                 <div className="px-5 py-4 border-b border-gray-50 dark:border-[#2D4050]/60">
                   <p className="text-xs text-gray-500 dark:text-[#8FA4B8] leading-relaxed mb-3">{t('settings.upgradeBlurb', { price: webProPrice(uiLanguage) })}</p>
                   <button
@@ -633,9 +638,9 @@ export default function SettingsPanel({ user }: SettingsPanelProps) {
             </Section>
 
             {/* Same order as mobile (src/screens/SettingsScreen.js), 2026-12-21:
-                Account → Reading → Daily Readings → App → Help → About → Sign out. Mobile also
-                has Read Aloud Voice, Daily Readings, Keep screen on and Library
-                Languages; web has none of those features. Light/Dark stays
+                Account → Reading → App → Help → About → Account actions. Mobile also has
+                Daily Readings, Library Languages (downloads), Screen orientation
+                and Rate; web has none of those features. Light/Dark stays
                 here, not in Reader Appearance: it changes every screen, not the
                 page (owner's call). */}
 
@@ -738,15 +743,17 @@ export default function SettingsPanel({ user }: SettingsPanelProps) {
               </a>
             </Section>
 
-            {user ? (
-              <button onClick={handleSignOut} className={`${CARD} block w-full px-5 py-4 text-start text-sm font-semibold text-[#1B6B7B] dark:text-[#2D9DB3] hover:bg-gray-50 dark:hover:bg-[#243040] transition-colors`}>
-                {t('nav.signOut')}
-              </button>
-            ) : (
-              <a href="/login" className={`${CARD} block px-5 py-4 text-sm font-semibold text-[#1B6B7B] dark:text-[#2D9DB3] hover:bg-gray-50 dark:hover:bg-[#243040] transition-colors`}>
-                {t('home.signInCreate')}
-              </a>
-            )}
+            <Section title={t('settings.accountActions')}>
+              {user ? (
+                <button onClick={handleSignOut} className={`${ACTION_ROW} w-full`}>
+                  {t('nav.signOut')}
+                </button>
+              ) : (
+                <a href="/login" className={ACTION_ROW}>
+                  {t('home.signInCreate')}
+                </a>
+              )}
+            </Section>
 
           </div>
         )}
