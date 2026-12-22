@@ -16,10 +16,11 @@
 // a long chapter is the difference between instant and visibly janky.
 
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { holdReadingPlace } from './holdReadingPlace';
 import {
   DEFAULT_READER_PREFS, buildThemePayload, normalizePrefs, TYPEFACES,
   scriptFaceFor, scriptFaceStack, scriptScale, scriptFaceScale,
-  type ReaderPrefs,
+  type ReaderPrefs, type ReaderThemePayload,
 } from './readerTypography';
 
 const STORAGE_KEY = 'immerse_reader_prefs';
@@ -52,13 +53,46 @@ export function stackFor(prefs: ReaderPrefs, bookLanguage?: string | null): stri
   return `${def.stack.replace(/, serif$/, '')}, ${family}, serif`;
 }
 
+// Whether the open book has note / tag / X-Ref icons in its margin. They don't
+// fit in the Full margin, so such a book is laid out at Narrow. Module state
+// because Settings applies prefs too, and knows nothing about the open book.
+let marginIcons = false;
+
+/** The reader reports whether the open book has margin icons. */
+export function setReaderMarginIcons(has: boolean) {
+  if (has === marginIcons) return;
+  marginIcons = has;
+  if (typeof document === 'undefined') return;
+  // Only the margins depend on this; size and colour inputs are irrelevant here.
+  holdReadingPlace(() => applyMargins(buildThemePayload(getStoredPrefs(), 20, false, null, marginIcons)));
+}
+
+function applyMargins(p: ReaderThemePayload) {
+  const s = document.documentElement.style;
+  s.setProperty('--reader-pad', `${p.padding}px`);
+  s.setProperty('--reader-max-width', `${p.maxWidth}px`);
+  s.setProperty('--reader-gutter', `${p.gutter}px`);
+  s.setProperty('--reader-icon-gutter', `${p.iconGutter}px`);
+}
+
 /** Write the resolved values onto :root. Safe to call on every change. */
 export function applyReaderPrefs(
   prefs: ReaderPrefs,
   opts: { fontSizePx: number; isDark: boolean; bookLanguage?: string | null } ,
 ) {
   if (typeof document === 'undefined') return;
-  const p = buildThemePayload(prefs, opts.fontSizePx, opts.isDark, opts.bookLanguage);
+  holdReadingPlace(() => setReaderVars(prefs, opts));
+
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+  } catch { /* private browsing — the session still works, it just won't persist */ }
+}
+
+function setReaderVars(
+  prefs: ReaderPrefs,
+  opts: { fontSizePx: number; isDark: boolean; bookLanguage?: string | null },
+) {
+  const p = buildThemePayload(prefs, opts.fontSizePx, opts.isDark, opts.bookLanguage, marginIcons);
   const s = document.documentElement.style;
 
   s.setProperty('--reader-font-family', stackFor(prefs, opts.bookLanguage));
@@ -79,10 +113,7 @@ export function applyReaderPrefs(
   // (royal blue on #0F1923 / black would vanish). Same rule as the mobile reader's
   // applyTheme, keyed off the same flag — keep the two in step.
   s.setProperty('--reader-footnote', p.darkSmoothing ? '#7EA8EA' : '#4F8AE6');
-  s.setProperty('--reader-pad', `${p.padding}px`);
-  s.setProperty('--reader-max-width', `${p.maxWidth}px`);
-  s.setProperty('--reader-gutter', `${p.gutter}px`);
-  s.setProperty('--reader-icon-gutter', `${p.iconGutter}px`);
+  applyMargins(p);
   s.setProperty('--reader-text-align', p.justify ? 'justify' : 'start');
   s.setProperty('--reader-indent', p.indent ? '1.4em' : '0');
   s.setProperty('--reader-para-gap', `${p.paragraphGap}em`);
@@ -90,10 +121,6 @@ export function applyReaderPrefs(
   s.setProperty('--reader-word-spacing', `${p.wordSpacing}em`);
   s.setProperty('--reader-weight', String(p.weight));
   s.setProperty('--reader-pnum-display', p.showParagraphNumbers ? 'block' : 'none');
-
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
-  } catch { /* private browsing — the session still works, it just won't persist */ }
 }
 
 /** Apply the local value now, then reconcile from the account. */

@@ -18,7 +18,7 @@
 
 export type Typeface = 'literata' | 'charis' | 'ebgaramond' | 'system';
 export type LineSpacing = 'tight' | 'normal' | 'relaxed' | 'loose';
-export type Margins = 'narrow' | 'normal' | 'wide';
+export type Margins = 'full' | 'narrow' | 'normal' | 'wide';
 export type ParagraphStyle = 'spaced' | 'indented';
 export type ReaderThemeKey = 'light' | 'sepia' | 'quiet' | 'dark' | 'night' | 'system';
 
@@ -454,7 +454,12 @@ export const LINE_SPACING: Record<LineSpacing, number> = {
 // margin. Owner's report.) `narrow` is 36 because an annotation icon is 25px
 // wide: ICON_EDGE + 25 + a few px of air.
 // Mirrors the mobile repo's src/config/readerTypography.ts — change both.
+//
+// `full` (2026-12-21) gives the gutters back to the text: 20px a side, no
+// paragraph numbers. Annotation icons don't fit in 20px, so a book that has any
+// is laid out at `narrow` instead — see effectiveMargins.
 export const MARGINS: Record<Margins, { pad: number; maxWidth: number }> = {
+  full:   { pad: 20, maxWidth: 860 },
   narrow: { pad: 36, maxWidth: 780 },
   normal: { pad: 52, maxWidth: 700 },
   wide:   { pad: 72, maxWidth: 620 },
@@ -469,6 +474,10 @@ export const ICON_EDGE = 5;
 export const gutterFor = (pad: number) => pad - NUMBER_EDGE;
 /** Annotation-icon gutter: distance from the text edge to the icon's outer edge. */
 export const iconGutterFor = (pad: number) => pad - ICON_EDGE;
+
+/** The margins a book is actually laid out with. */
+export const effectiveMargins = (margins: Margins, hasMarginIcons: boolean): Margins =>
+  (margins === 'full' && hasMarginIcons ? 'narrow' : margins);
 
 export const LETTER_SPACING_RANGE = { min: -0.02, max: 0.06, step: 0.01 };
 export const WORD_SPACING_RANGE   = { min: 0,     max: 0.30, step: 0.05 };
@@ -545,10 +554,13 @@ export function buildThemePayload(
   // per-typeface x-height correction. Omitted / undefined / null → both return
   // 1, so 3-arg callers are unchanged.
   bookLanguage?: string | null,
+  // This book has note / tag / X-Ref icons in its margin.
+  hasMarginIcons = false,
 ): ReaderThemePayload {
   const palette = resolveTheme(prefs.theme, isDark);
   const face = TYPEFACES.find(t => t.key === prefs.typeface) ?? TYPEFACES[0];
-  const m = MARGINS[prefs.margins];
+  const margins = effectiveMargins(prefs.margins, hasMarginIcons);
+  const m = MARGINS[margins];
   const pad = m.pad;
 
   return {
@@ -568,7 +580,9 @@ export function buildThemePayload(
     accent: palette.accent,
     padding: pad,
     maxWidth: m.maxWidth,
-    gutter: gutterFor(pad),
+    // At `full` there are no numbers; only the saved-place bookmark uses this
+    // gutter, and it needs nearly all of it to stay off the text.
+    gutter: margins === 'full' ? pad - 2 : gutterFor(pad),
     iconGutter: iconGutterFor(pad),
     justify: prefs.justify,
     indent: prefs.paragraphStyle === 'indented',
@@ -579,7 +593,7 @@ export function buildThemePayload(
     letterSpacing: prefs.letterSpacing,
     wordSpacing: prefs.wordSpacing,
     weight: face.weightAxis ? prefs.weight : (prefs.weight >= 550 ? 700 : 400),
-    showParagraphNumbers: prefs.showParagraphNumbers,
+    showParagraphNumbers: prefs.showParagraphNumbers && prefs.margins !== 'full',
     darkSmoothing: palette.isDarkChrome,
     headingLetterSpacingScale: scriptNeedsHeadingLetterSpacingDisabled(bookLanguage) ? 0 : 1,
   };
@@ -596,7 +610,7 @@ export function normalizePrefs(raw: unknown): ReaderPrefs {
   return {
     typeface: oneOf(p.typeface, TYPEFACES.map(t => t.key), DEFAULT_READER_PREFS.typeface),
     lineSpacing: oneOf(p.lineSpacing, ['tight', 'normal', 'relaxed', 'loose'] as const, DEFAULT_READER_PREFS.lineSpacing),
-    margins: oneOf(p.margins, ['narrow', 'normal', 'wide'] as const, DEFAULT_READER_PREFS.margins),
+    margins: oneOf(p.margins, ['full', 'narrow', 'normal', 'wide'] as const, DEFAULT_READER_PREFS.margins),
     justify: typeof p.justify === 'boolean' ? p.justify : DEFAULT_READER_PREFS.justify,
     paragraphStyle: oneOf(p.paragraphStyle, ['spaced', 'indented'] as const, DEFAULT_READER_PREFS.paragraphStyle),
     letterSpacing: clamp(p.letterSpacing, LETTER_SPACING_RANGE.min, LETTER_SPACING_RANGE.max, 0),

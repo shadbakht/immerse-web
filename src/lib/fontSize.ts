@@ -5,6 +5,7 @@
 // quote/snippet across screens reference this variable so they stay in sync.
 
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { holdReadingPlace } from './holdReadingPlace';
 
 export type FontSize = 'Small' | 'Medium' | 'Large' | 'XL' | 'XXL' | 'XXXL';
 
@@ -32,6 +33,16 @@ export const ROOT_FONT_PX: Record<FontSize, number> = {
   XXXL: 22,
 };
 
+/** The size buttons in Reader Appearance. */
+export const FONT_OPTIONS: { key: FontSize; size: number }[] = [
+  { key: 'Small',  size: 14 },
+  { key: 'Medium', size: 17 },
+  { key: 'Large',  size: 20 },
+  { key: 'XL',     size: 24 },
+  { key: 'XXL',    size: 28 },
+  { key: 'XXXL',   size: 32 },
+];
+
 export const DEFAULT_FONT_SIZE: FontSize = 'Large';
 const STORAGE_KEY = 'immerse_font_size';
 
@@ -44,6 +55,11 @@ export function getStoredFontSize(): FontSize {
 /** Set the CSS variables + persist to localStorage so they're available everywhere. */
 export function applyFontSize(size: FontSize) {
   if (typeof document === 'undefined') return;
+  holdReadingPlace(() => setFontSizeVars(size));
+  try { localStorage.setItem(STORAGE_KEY, size); } catch {}
+}
+
+function setFontSizeVars(size: FontSize) {
   document.documentElement.style.setProperty('--quote-font-size', `${FONT_SIZE_PX[size]}px`);
   // Root scale → grows nav/menu/tag UI text app-wide (rem-based Tailwind utils).
   // The calc() folds in the Arabic/Persian UI bump (--ui-script-scale, set by
@@ -53,7 +69,6 @@ export function applyFontSize(size: FontSize) {
   // rem-based reader HEADINGS do pick this factor up — an accepted minor
   // over-reach, since the reader body (the bulk) does not.
   document.documentElement.style.fontSize = `calc(${ROOT_FONT_PX[size]}px * var(--ui-script-scale, 1))`;
-  try { localStorage.setItem(STORAGE_KEY, size); } catch {}
 }
 
 /** Apply the locally-stored size immediately, then sync from the user's profile. */

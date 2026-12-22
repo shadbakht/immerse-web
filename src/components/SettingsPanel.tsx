@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { isInTrial } from '@/lib/proStatus';
-import { applyFontSize, DEFAULT_FONT_SIZE, type FontSize } from '@/lib/fontSize';
+import { FONT_OPTIONS, applyFontSize, DEFAULT_FONT_SIZE, type FontSize } from '@/lib/fontSize';
 import { webProPrice } from '@/lib/proPrice';
 import { applyColorMode, getStoredColorMode, type ColorMode } from '@/lib/colorMode';
 import AppearanceSection from './AppearanceSection';
@@ -57,14 +57,6 @@ const APPEARANCE_KEYS = {
   system: 'settings.appearanceSystem',
 } as const satisfies Record<ColorMode, TranslationKey>;
 
-const FONT_OPTIONS: { key: FontSize; size: number }[] = [
-  { key: 'Small',  size: 14 },
-  { key: 'Medium', size: 17 },
-  { key: 'Large',  size: 20 },
-  { key: 'XL',     size: 24 },
-  { key: 'XXL',    size: 28 },
-  { key: 'XXXL',   size: 32 },
-];
 
 // "Shahrooz Shadbakht" → SS · "Shahrooz" → S · falls back to the username.
 // Mirrors mobile's initialsFor() in src/components/AvatarButton.tsx — same

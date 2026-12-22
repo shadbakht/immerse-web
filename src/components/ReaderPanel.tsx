@@ -18,7 +18,7 @@ import { logEvent } from '@/lib/analytics';
 import { loadCatalog, loadSlugMaps } from '@/lib/catalog';
 import { useTranslation } from '@/contexts/LanguageProvider';
 import { directionOf } from '@immerse/i18n';
-import { applyReaderPrefs, getStoredPrefs, initReaderPrefs } from '@/lib/readerPrefs';
+import { applyReaderPrefs, getStoredPrefs, initReaderPrefs, setReaderMarginIcons } from '@/lib/readerPrefs';
 import { collectPassages, getCachedBook, putCachedBook, type FetchPage, type OnPage } from '@/lib/bookFetch';
 import { resolveTheme, scriptNeedsHeadingLetterSpacingDisabled, type ReaderPrefs } from '@/lib/readerTypography';
 import { resolveSelectionPassages } from '@/lib/selectionRange';
@@ -28,6 +28,10 @@ import { useFirstUseHint } from '@/lib/useFirstUseHint';
 import FirstUseHint from './FirstUseHint';
 import WhalieLayer from './WhalieLayer';
 import BookFinishedDialog from './BookFinishedDialog';
+import ReaderAppearancePanel from './ReaderAppearancePanel';
+import { scrollToAnchor, topPassage } from '@/lib/holdReadingPlace';
+import { useReturnSpot } from '@/lib/useReturnSpot';
+import { ADVANCE_ZONE, advancePage, useTapToAdvance } from '@/lib/tapToAdvance';
 import QuoteCardDialog from './QuoteCardDialog';
 import ShareTooLongDialog from './ShareTooLongDialog';
 import { fitsQuoteCard } from '@/lib/quoteCardLimit';
@@ -832,6 +836,14 @@ export default function ReaderPanel({ target, userId, onOpenBook, xrefPickFrom, 
   // "loading more" banner rather than nothing. False once the load completes.
   const [isStreamingMore, setIsStreamingMore] = useState(false);
   const [tocOpen, setTocOpen] = useState(false);
+  const [appearanceOpen, setAppearanceOpen] = useState(false);
+  const closeAppearance = useCallback(() => setAppearanceOpen(false), []);
+  // "Back to where you were", after a contents jump.
+  const { spot: returnSpot, offer: offerReturn, clear: clearReturn } = useReturnSpot(target?.bookId);
+  const [tapToAdvance] = useTapToAdvance();
+  // Whether the latest press on the page was a finger; tap to advance is for
+  // touch only, so a mouse click never moves the page.
+  const touchPressRef = useRef(false);
   const [toc, setToc] = useState<TocEntry[]>([]);
   // Section keys (depth-0 passageIds) collapsed in the TOC. Default expanded;
   // persisted per book in localStorage.
@@ -992,6 +1004,14 @@ export default function ReaderPanel({ target, userId, onOpenBook, xrefPickFrom, 
       document.documentElement.style.setProperty('--reader-font-scale', '1');
     };
   }, [userId, book?.language]);
+
+  // Margin icons don't fit in the Full margin; a book that has any uses Narrow.
+  const hasMarginIcons = !isImported
+    && taggedPassageIds.size + notedPassageIds.size + xrefPassageIds.size > 0;
+  useEffect(() => {
+    setReaderMarginIcons(hasMarginIcons);
+    return () => setReaderMarginIcons(false);
+  }, [hasMarginIcons]);
 
   // Whalie's floor: the reader's only bottom strip is the "loading more" banner
   // (absolute, bottom-4). While it shows he swims above its top edge; the
@@ -2391,7 +2411,30 @@ export default function ReaderPanel({ target, userId, onOpenBook, xrefPickFrom, 
     }
   }
 
+  function handlePageClick(e: React.MouseEvent<HTMLDivElement>) {
+    const box = scrollRef.current;
+    if (!tapToAdvance || !touchPressRef.current || !box || xrefPickFrom || editingSel || selectionBar) return;
+    if ((e.target as Element).closest('button, a, sup')) return;
+    const sel = window.getSelection();
+    if (sel && !sel.isCollapsed) return;
+    if (e.clientY < box.getBoundingClientRect().bottom - box.clientHeight * ADVANCE_ZONE) return;
+    advancePage(box);
+  }
+
+  function returnToSpot() {
+    const box = scrollRef.current;
+    const el = returnSpot && document.getElementById(returnSpot.elementId);
+    if (box && el) scrollToAnchor(box, { el, offset: returnSpot.offset, gap: returnSpot.gap }, 'smooth');
+    else box?.scrollTo({ top: 0, behavior: 'smooth' });
+    clearReturn();
+  }
+
   function scrollToPassage(passageId: string) {
+    if (scrollRef.current) {
+      // Null at the very top of the book: '' sends the pill back there.
+      const a = topPassage(scrollRef.current);
+      offerReturn(a ? { elementId: a.el.id, offset: a.offset, gap: a.gap } : { elementId: '', offset: 0, gap: 0 });
+    }
     document.getElementById(`p-${passageId}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     setTocOpen(false);
   }
@@ -2538,11 +2581,23 @@ export default function ReaderPanel({ target, userId, onOpenBook, xrefPickFrom, 
         </div>
       )}
 
-      {/* TOC button */}
+      {/* Text settings (Aa) and TOC buttons */}
+      <div className="absolute top-4 end-4 z-20 flex gap-2">
+      {!pdfUrl && passages.length > 0 && (
+        <button
+          onClick={() => { setTocOpen(false); setAppearanceOpen(o => !o); }}
+          className="p-2 bg-white dark:bg-[#1B2A38] border border-gray-200 dark:border-[#2D4050] rounded-lg hover:bg-gray-50 dark:hover:bg-[#243040] transition-colors shadow-sm"
+          title={t('settings.readerAppearance')}
+          aria-label={t('settings.readerAppearance')}
+          aria-expanded={appearanceOpen}
+        >
+          <span className="flex w-5 h-5 items-center justify-center text-[15px] leading-none font-semibold text-gray-600 dark:text-[#8FA4B8]" aria-hidden>Aa</span>
+        </button>
+      )}
       {toc.length > 0 && (
         <button
-          onClick={() => setTocOpen(o => !o)}
-          className="absolute top-4 end-4 z-20 p-2 bg-white dark:bg-[#1B2A38] border border-gray-200 dark:border-[#2D4050] rounded-lg hover:bg-gray-50 dark:hover:bg-[#243040] transition-colors shadow-sm"
+          onClick={() => { setAppearanceOpen(false); setTocOpen(o => !o); }}
+          className="p-2 bg-white dark:bg-[#1B2A38] border border-gray-200 dark:border-[#2D4050] rounded-lg hover:bg-gray-50 dark:hover:bg-[#243040] transition-colors shadow-sm"
           title={t('reader.tocButtonHint')}
         >
           <svg width="20" height="20" viewBox="0 0 22 22" fill="none">
@@ -2555,6 +2610,24 @@ export default function ReaderPanel({ target, userId, onOpenBook, xrefPickFrom, 
           </svg>
         </button>
       )}
+      </div>
+
+      {appearanceOpen && (
+        <ReaderAppearancePanel supabase={supabase} userId={userId || null} onClose={closeAppearance} />
+      )}
+
+      {/* Back to where you were: ten seconds after a contents jump. Always in
+          the page, so it can fade out; inert while hidden. */}
+      <button
+        onClick={returnToSpot}
+        inert={!returnSpot}
+        className={`absolute ${isStreamingMore ? 'bottom-14' : 'bottom-4'} left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 ps-3 pe-4 py-2 whitespace-nowrap bg-white dark:bg-[#1B2A38] border border-gray-200 dark:border-[#2D4050] rounded-full shadow-md text-sm font-medium text-gray-700 dark:text-[#D2DCE8] hover:bg-gray-50 dark:hover:bg-[#243040] transition-opacity duration-300 ${
+          returnSpot ? 'opacity-100' : 'opacity-0 pointer-events-none'
+        }`}
+      >
+        <span className="text-lg leading-none rtl:-scale-x-100" aria-hidden>‹</span>
+        {t('reader.backToPlace')}
+      </button>
 
       {/* TOC panel */}
       {tocOpen && (
@@ -2636,7 +2709,7 @@ export default function ReaderPanel({ target, userId, onOpenBook, xrefPickFrom, 
 
       {/* Edit-text-selection banner */}
       {editingSel && (
-        <div className="shrink-0 bg-[#1B6B7B]/10 dark:bg-[#2D9DB3]/10 border-b border-[#1B6B7B]/20 dark:border-[#2D9DB3]/20 ps-5 pe-16 py-3 flex items-center justify-between gap-3 z-10">
+        <div className="shrink-0 bg-[#1B6B7B]/10 dark:bg-[#2D9DB3]/10 border-b border-[#1B6B7B]/20 dark:border-[#2D9DB3]/20 ps-5 pe-28 py-3 flex items-center justify-between gap-3 z-10">
           <p className="flex-1 min-w-0 text-sm text-[#1B6B7B] dark:text-[#2D9DB3]">
             {t('reader.editSelectionHint')} <span className="font-semibold">{t('reader.updateSelection')}</span>.
           </p>
@@ -2651,7 +2724,7 @@ export default function ReaderPanel({ target, userId, onOpenBook, xrefPickFrom, 
 
       {/* Xref pick-mode banner */}
       {xrefPickFrom && (
-        <div className="shrink-0 bg-[#1B6B7B]/10 dark:bg-[#2D9DB3]/10 border-b border-[#1B6B7B]/20 dark:border-[#2D9DB3]/20 ps-5 pe-16 py-3 flex items-center justify-between gap-3 z-10">
+        <div className="shrink-0 bg-[#1B6B7B]/10 dark:bg-[#2D9DB3]/10 border-b border-[#1B6B7B]/20 dark:border-[#2D9DB3]/20 ps-5 pe-28 py-3 flex items-center justify-between gap-3 z-10">
           <div className="flex-1 min-w-0">
             {pickSaving ? (
               <div className="flex items-center gap-2">
@@ -2690,7 +2763,7 @@ export default function ReaderPanel({ target, userId, onOpenBook, xrefPickFrom, 
       )}
 
       {/* Passage content */}
-      {!pdfUrl && <div ref={scrollRef} className="flex-1 overflow-y-auto" onMouseUp={isImported ? undefined : handleMouseUp}>
+      {!pdfUrl && <div ref={scrollRef} className="flex-1 overflow-y-auto" onMouseUp={isImported ? undefined : handleMouseUp} onPointerDown={e => { touchPressRef.current = e.pointerType === 'touch'; }} onClick={handlePageClick}>
         {/* lang/dir come from the BOOK, not the interface. <html dir> is set from
             the UI language, and without this the reader inherited it — so a
             right-to-left interface right-aligned every English and Spanish

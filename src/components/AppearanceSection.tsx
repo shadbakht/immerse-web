@@ -27,6 +27,7 @@ import {
 import { getStoredPrefs, saveReaderPrefs, stackFor } from '@/lib/readerPrefs';
 import { type FontSize, FONT_SIZE_PX } from '@/lib/fontSize';
 import { useDocumentDark, useWhalie, whaliePaletteFor } from '@/lib/whalie/whalie';
+import { useHasTouch, useTapToAdvance } from '@/lib/tapToAdvance';
 import WhalieLayer from './WhalieLayer';
 
 const CARD =
@@ -39,7 +40,7 @@ const PILL_OFF =
   'border-gray-200 dark:border-[#2D4050] text-gray-500 dark:text-[#8FA4B8] hover:border-gray-300 dark:hover:border-white/15';
 
 const LINE_KEYS: LineSpacing[] = ['tight', 'normal', 'relaxed', 'loose'];
-const MARGIN_KEYS: Margins[] = ['narrow', 'normal', 'wide'];
+const MARGIN_KEYS: Margins[] = ['full', 'narrow', 'normal', 'wide'];
 const PARA_KEYS: ParagraphStyle[] = ['spaced', 'indented'];
 const THEME_KEYS: ReaderThemeKey[] = ['light', 'sepia', 'quiet', 'dark', 'night', 'system'];
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
@@ -50,10 +51,12 @@ interface Props {
   fontSize: FontSize;
   onFontChange: (s: FontSize) => void;
   fontOptions: { key: FontSize; size: number }[];
+  /** Off over an open book, where the page itself is the preview. */
+  showSpecimen?: boolean;
 }
 
 export default function AppearanceSection({
-  supabase, userId, fontSize, onFontChange, fontOptions,
+  supabase, userId, fontSize, onFontChange, fontOptions, showSpecimen = true,
 }: Props) {
   const { t } = useTranslation();
   const { contentLanguage } = useLanguage();
@@ -63,6 +66,8 @@ export default function AppearanceSection({
   // the reset button below leaves him alone, as on mobile.
   const whalie = useWhalie(supabase, userId);
   const appDark = useDocumentDark();
+  const hasTouch = useHasTouch();
+  const [tapToAdvance, setTapToAdvance] = useTapToAdvance();
 
   useEffect(() => { setPrefsState(getStoredPrefs()); }, []);
 
@@ -107,7 +112,7 @@ export default function AppearanceSection({
 
       {/* ── Live specimen. Unlike mobile's, this one CAN use the real webfont:
              the same @font-face rules that serve the reader serve this page. */}
-      <div className="px-5 pt-4">
+      {showSpecimen && <div className="px-5 pt-4">
         <div
           className="appearance-specimen relative overflow-hidden rounded-xl border px-6 py-5"
           lang={contentLanguage}
@@ -170,7 +175,7 @@ export default function AppearanceSection({
             paused={false}
           />
         </div>
-      </div>
+      </div>}
 
       {/* ── Typeface ── */}
       <Group label={t('appearance.typeface')}>
@@ -319,12 +324,25 @@ export default function AppearanceSection({
             <Toggle
               label={t('appearance.paragraphNumbers')}
               hint={t('appearance.paragraphNumbersHint')}
-              value={prefs.showParagraphNumbers}
+              // The Full margin has no room for numbers.
+              value={prefs.showParagraphNumbers && prefs.margins !== 'full'}
               onChange={v => update({ showParagraphNumbers: v })}
+              disabled={prefs.margins === 'full'}
             />
           </div>
         )}
       </div>
+
+      {hasTouch && (
+        <div className="px-5 pt-1 pb-4 border-t border-gray-100 dark:border-[#2D4050]">
+          <Toggle
+            label={t('appearance.tapToAdvance')}
+            hint={t('appearance.tapToAdvanceHintWeb')}
+            value={tapToAdvance}
+            onChange={setTapToAdvance}
+          />
+        </div>
+      )}
 
       {/* ── Whalie. Outside the Fine tuning collapse, like mobile's card. ── */}
       <div className="px-5 pt-1 pb-4 border-t border-gray-100 dark:border-[#2D4050]">
@@ -385,8 +403,8 @@ function Pills({ options, value, onChange }: {
   );
 }
 
-function Toggle({ label, hint, value, onChange }: {
-  label: string; hint?: string; value: boolean; onChange: (v: boolean) => void;
+function Toggle({ label, hint, value, onChange, disabled = false }: {
+  label: string; hint?: string; value: boolean; onChange: (v: boolean) => void; disabled?: boolean;
 }) {
   return (
     <div className="flex items-center justify-between gap-4 mt-3">
@@ -399,7 +417,8 @@ function Toggle({ label, hint, value, onChange }: {
         aria-checked={value}
         aria-label={label}
         onClick={() => onChange(!value)}
-        className={`shrink-0 w-11 h-6 rounded-full transition-colors relative ${
+        disabled={disabled}
+        className={`shrink-0 w-11 h-6 rounded-full transition-colors relative disabled:opacity-40 ${
           value ? 'bg-[#1B6B7B] dark:bg-[#2D9DB3]' : 'bg-gray-300 dark:bg-[#2D4050]'
         }`}
       >
