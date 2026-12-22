@@ -16,6 +16,8 @@ export interface SemanticResult {
   bookTitle: string;
   snippet: string;
   similarity: number;
+  /** Claude read this passage and chose it as an answer to the reader's question. */
+  answer?: boolean;
 }
 
 export async function semanticSearch(
@@ -32,7 +34,9 @@ export async function semanticSearch(
       body: { query: q, scope: scope && scope.length ? scope : undefined, limit, language },
     });
     if (error || !data || data.degraded || !Array.isArray(data.results)) return [];
+    const ranked = Number(data.ranked) || 0; // how many, from the top, Claude chose as answers
     return data.results
+      .map((r: any, i: number) => ({ ...r, answer: i < ranked }))
       .filter((r: any) => r?.passageId && r?.bookId)
       .map((r: any) => ({
         passageId: r.passageId,
@@ -40,6 +44,7 @@ export async function semanticSearch(
         bookTitle: r.bookTitle ?? '',
         snippet: r.snippet ?? '',
         similarity: typeof r.similarity === 'number' ? r.similarity : 0,
+        answer: r.answer,
       }));
   } catch {
     return [];

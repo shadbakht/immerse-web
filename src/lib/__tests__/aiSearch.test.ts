@@ -1,6 +1,6 @@
 // Pure ranking helpers only — planAiSearch pulls in the Supabase client, which
 // isn't needed to test the fusion/ordering logic itself.
-import { weightedRankFusion, fusionWeights, orderForDisplay, traditionsForSlugs } from '../aiSearch';
+import { weightedRankFusion, fusionWeights, orderForDisplay, leadWithAnswers, traditionsForSlugs } from '../aiSearch';
 
 // Mirrors mobile's src/services/__tests__/aiSearch.test.ts — keep both in step.
 
@@ -91,5 +91,16 @@ describe('traditionsForSlugs', () => {
   it('is empty for no selection or only imported books', () => {
     expect(traditionsForSlugs(new Set(), books, cats)).toEqual([]);
     expect(traditionsForSlugs(new Set(['imported:x']), books, cats)).toEqual([]);
+  });
+});
+
+describe('leadWithAnswers', () => {
+  const id = (x: { id: string }) => x.id;
+  it('puts chosen answers first, in order, without repeating them', () => {
+    const out = leadWithAnswers([{ id: 'a' }, { id: 'b' }, { id: 'c' }], [{ id: 'c' }, { id: 'x' }], id);
+    expect(out.map(id)).toEqual(['c', 'x', 'a', 'b']);
+  });
+  it('changes nothing when no answer was chosen', () => {
+    expect(leadWithAnswers([{ id: 'a' }], [], id).map(id)).toEqual(['a']);
   });
 });

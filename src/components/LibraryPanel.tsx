@@ -10,7 +10,7 @@ import type { Catalog, CatalogCategory, CatalogBook } from '@/lib/catalog';
 import { importBook, removeImportedBook } from '@/lib/bookImportWeb';
 import { listLocalBooks, getLocalBook } from '@/lib/importedBooksDb';
 import { semanticSearch } from '@/lib/semanticSearch';
-import { planAiSearch, weightedRankFusion, fusionWeights, orderForDisplay, traditionsForSlugs, AI_SEARCH_ENABLED } from '@/lib/aiSearch';
+import { planAiSearch, weightedRankFusion, fusionWeights, orderForDisplay, leadWithAnswers, traditionsForSlugs, AI_SEARCH_ENABLED } from '@/lib/aiSearch';
 import { hasExactPhrase, findExactPhraseRanges } from '@/lib/exactPhrase';
 import { proximityTokens, clusterCoverage, dropStopwords } from '@/lib/proximitySnippet';
 import { useLanguage, useTranslation } from '@/contexts/LanguageProvider';
@@ -53,6 +53,7 @@ interface SearchResult {
   chapterLabel: string | null;
   sectionTitle: string | null;
   content:      string;
+  answer?:      boolean;  // chosen by Claude as answering the question
   semantic?:    boolean;  // meaning-based ("Related") hit
   vector?:      boolean;  // found by embedding similarity: a whole passage, nothing to highlight
   matchPhrase?: string;   // the AI phrase that found it, if any
@@ -610,7 +611,7 @@ export default function LibraryPanel({ activeTab, userId, onOpenBook, onCollapse
           .then(hits => hits.map(h => ({
             passageId: h.passageId, bookId: h.bookId, bookTitle: h.bookTitle,
             authorName: '', chapterLabel: null, sectionTitle: null,
-            content: h.snippet, semantic: true, vector: true,
+            content: h.snippet, semantic: true, vector: true, answer: h.answer,
           } as SearchResult)))
           .catch(() => [] as SearchResult[]));
 
@@ -687,7 +688,9 @@ export default function LibraryPanel({ activeTab, userId, onOpenBook, onCollapse
         // See orderForDisplay: a lookup's literal matches must never be buried
         // under AI-"Related" results (no checkbox) just because several of
         // Claude's guessed phrases happened to agree with each other.
-        setSearchResults([...literal, ...withoutLiteral(orderForDisplay(fused, plan.isQuestion))]);
+        setSearchResults([...literal, ...withoutLiteral(leadWithAnswers(
+          orderForDisplay(fused, plan.isQuestion), semRows.filter(r => r.answer), r => r.passageId,
+        ))]);
       }
       setAiLoading(false);
     } finally {

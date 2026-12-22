@@ -192,3 +192,13 @@ export function orderForDisplay<T extends { semantic?: boolean }>(
   if (isQuestion) return fused;
   return [...fused.filter((r) => !r.semantic), ...fused.filter((r) => !!r.semantic)];
 }
+
+/**
+ * Puts the passages Claude read and chose as answers (`answers`, best first) ahead of
+ * everything else; `rest` keeps its order behind them, minus the same passages.
+ */
+export function leadWithAnswers<T>(rest: T[], answers: T[], keyOf: (item: T) => string): T[] {
+  if (answers.length === 0) return rest;
+  const keys = new Set(answers.map(keyOf));
+  return [...answers, ...rest.filter((r) => !keys.has(keyOf(r)))];
+}
