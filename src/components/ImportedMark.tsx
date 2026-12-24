@@ -6,7 +6,7 @@ import type { Pill } from '@/lib/importedMeta';
 /**
  * The small mark after a compilation / X-Ref title: a mini Discover icon
  * (replaces the old globe). `published` is blue (the reader's own public
- * items), `imported` teal; imported rows also carry the owner's name and, for
+ * items) and solid, `imported` teal and hollow; imported rows also carry the owner's name and, for
  * followed owners, a New / Updated pill. One line tall — never makes a row
  * taller. Mirrors mobile's ImportedMark.
  */
@@ -20,7 +20,7 @@ export function ImportedMark({ kind, ownerName, pill, pillLabel, label }: {
   const color = kind === 'published' ? '#5B8EC4' : '#1B6B7B';
   return (
     <span className="inline-flex items-center shrink min-w-0 ms-1.5" aria-label={label}>
-      <DiscoverIcon size={15} color={color} filled />
+      <DiscoverIcon size={15} color={color} filled={kind === 'published'} />
       {kind === 'imported' && !!ownerName && (
         <span className="ms-1 text-[11px] leading-[14px] text-gray-400 dark:text-[#5C7A8E] truncate max-w-[9rem]">{ownerName}</span>
       )}
