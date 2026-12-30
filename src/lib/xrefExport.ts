@@ -248,6 +248,6 @@ export async function exportAsMarkdown(rows: XRefExportRow[]): Promise<void> {
       lines.push(`> *${citationInParens(row.b.citation)}*`);
     }
   }
-  lines.push('', '---', '*Made with Immerse Research*');
+  lines.push('', '---', '*Made with Immerse Interfaith*');
   triggerDownload(new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' }), `${fileBase(rows)}.md`);
 }

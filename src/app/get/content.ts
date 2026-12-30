@@ -20,7 +20,7 @@ export interface GetContent {
 }
 
 const en: GetContent = {
-  metaTitle: 'Get Immerse Research',
+  metaTitle: 'Get Immerse Interfaith',
   metaDescription: 'Sacred texts from all traditions. Free on iPhone and Android.',
   tagline: 'Sacred texts from all traditions.',
   availability: 'Free on iPhone and Android.',
@@ -37,7 +37,7 @@ const en: GetContent = {
 export const getContent: Record<string, GetContent> = {
   en,
   es: {
-    metaTitle: 'Descarga Immerse Research',
+    metaTitle: 'Descarga Immerse Interfaith',
     metaDescription: 'Textos sagrados de todas las tradiciones. Gratis en iPhone y Android.',
     tagline: 'Textos sagrados de todas las tradiciones.',
     availability: 'Gratis en iPhone y Android.',
@@ -51,7 +51,7 @@ export const getContent: Record<string, GetContent> = {
     language: 'Idioma',
   },
   de: {
-    metaTitle: 'Immerse Research herunterladen',
+    metaTitle: 'Immerse Interfaith herunterladen',
     metaDescription: 'Heilige Texte aller Traditionen. Kostenlos für iPhone und Android.',
     tagline: 'Heilige Texte aller Traditionen.',
     availability: 'Kostenlos für iPhone und Android.',
@@ -65,7 +65,7 @@ export const getContent: Record<string, GetContent> = {
     language: 'Sprache',
   },
   fr: {
-    metaTitle: 'Télécharger Immerse Research',
+    metaTitle: 'Télécharger Immerse Interfaith',
     metaDescription: 'Textes sacrés de toutes les traditions. Gratuit sur iPhone et Android.',
     tagline: 'Textes sacrés de toutes les traditions.',
     availability: 'Gratuit sur iPhone et Android.',
@@ -79,7 +79,7 @@ export const getContent: Record<string, GetContent> = {
     language: 'Langue',
   },
   ru: {
-    metaTitle: 'Скачать Immerse Research',
+    metaTitle: 'Скачать Immerse Interfaith',
     metaDescription: 'Священные тексты всех традиций. Бесплатно для iPhone и Android.',
     tagline: 'Священные тексты всех традиций.',
     availability: 'Бесплатно для iPhone и Android.',
@@ -93,7 +93,7 @@ export const getContent: Record<string, GetContent> = {
     language: 'Язык',
   },
   zh: {
-    metaTitle: '下载 Immerse Research',
+    metaTitle: '下载 Immerse Interfaith',
     metaDescription: '汇集各大传统的神圣经典。iPhone 和 Android 免费使用。',
     tagline: '汇集各大传统的神圣经典。',
     availability: 'iPhone 和 Android 免费使用。',
@@ -107,7 +107,7 @@ export const getContent: Record<string, GetContent> = {
     language: '语言',
   },
   tr: {
-    metaTitle: 'Immerse Research’i edinin',
+    metaTitle: 'Immerse Interfaith’i edinin',
     metaDescription: 'Tüm geleneklerden kutsal metinler. iPhone ve Android’de ücretsiz.',
     tagline: 'Tüm geleneklerden kutsal metinler.',
     availability: 'iPhone ve Android’de ücretsiz.',
@@ -121,7 +121,7 @@ export const getContent: Record<string, GetContent> = {
     language: 'Dil',
   },
   fa: {
-    metaTitle: 'دریافت Immerse Research',
+    metaTitle: 'دریافت Immerse Interfaith',
     metaDescription: 'متون مقدس همهٔ سنت‌ها. رایگان برای آیفون و اندروید.',
     tagline: 'متون مقدس همهٔ سنت‌ها.',
     availability: 'رایگان برای آیفون و اندروید.',
@@ -135,7 +135,7 @@ export const getContent: Record<string, GetContent> = {
     language: 'زبان',
   },
   ar: {
-    metaTitle: 'احصل على Immerse Research',
+    metaTitle: 'احصل على Immerse Interfaith',
     metaDescription: 'نصوص مقدسة من جميع التقاليد. مجانًا على iPhone وAndroid.',
     tagline: 'نصوص مقدسة من جميع التقاليد.',
     availability: 'مجانًا على iPhone وAndroid.',
@@ -149,7 +149,7 @@ export const getContent: Record<string, GetContent> = {
     language: 'اللغة',
   },
   pt: {
-    metaTitle: 'Baixe o Immerse Research',
+    metaTitle: 'Baixe o Immerse Interfaith',
     metaDescription: 'Textos sagrados de todas as tradições. Grátis para iPhone e Android.',
     tagline: 'Textos sagrados de todas as tradições.',
     availability: 'Grátis para iPhone e Android.',
@@ -163,7 +163,7 @@ export const getContent: Record<string, GetContent> = {
     language: 'Idioma',
   },
   hi: {
-    metaTitle: 'Immerse Research पाएं',
+    metaTitle: 'Immerse Interfaith पाएं',
     metaDescription: 'सभी परंपराओं के पवित्र ग्रंथ। iPhone और Android पर निःशुल्क।',
     tagline: 'सभी परंपराओं के पवित्र ग्रंथ।',
     availability: 'iPhone और Android पर निःशुल्क।',

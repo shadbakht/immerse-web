@@ -190,5 +190,5 @@ function drawCard(
   // Watermark — English in every locale, like mobile's card (allow-listed).
   ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
   ctx.font = `italic ${10 * S}px "${FONT_FAMILY}", Georgia, serif`;
-  ctx.fillText('Made with Immerse Research', CARD_W / 2, CARD_H - 7 * S);
+  ctx.fillText('Made with Immerse Interfaith', CARD_W / 2, CARD_H - 7 * S);
 }

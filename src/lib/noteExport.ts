@@ -154,6 +154,6 @@ export async function exportAsMarkdown(rows: NoteExportRow[]): Promise<void> {
       lines.push(e.note);
     }
   }
-  lines.push('', '---', '*Made with Immerse Research*');
+  lines.push('', '---', '*Made with Immerse Interfaith*');
   triggerDownload(new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' }), `${fileBase(t)}.md`);
 }

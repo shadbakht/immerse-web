@@ -156,7 +156,7 @@ export const SHEET_ROWS_SCRIPT = `<script>
   function newPage() {
     var d = document.createElement('div'); d.className = 'pg';
     var i = document.createElement('div'); i.className = 'pg-in';
-    var f = document.createElement('div'); f.className = 'pg-foot'; f.textContent = 'Made with Immerse Research';
+    var f = document.createElement('div'); f.className = 'pg-foot'; f.textContent = 'Made with Immerse Interfaith';
     d.appendChild(i); d.appendChild(f); out.appendChild(d);
     return i;
   }
@@ -204,14 +204,14 @@ export function docStyles() {
   };
 }
 
-/** The centred "Made with Immerse Research" page footer, in a real Footer style. */
+/** The centred "Made with Immerse Interfaith" page footer, in a real Footer style. */
 export function madeWithFooter(): Footer {
   return new Footer({
     children: [new Paragraph({
       style: 'Footer',
       alignment: AlignmentType.CENTER,
       spacing: { before: 0, after: 0 },
-      children: [new TextRun({ text: 'Made with Immerse Research', size: 20, italics: true, color: DOC_FAINT })],
+      children: [new TextRun({ text: 'Made with Immerse Interfaith', size: 20, italics: true, color: DOC_FAINT })],
     })],
   });
 }

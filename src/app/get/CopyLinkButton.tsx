@@ -12,7 +12,7 @@ export default function CopyLinkButton({ url, label, copiedLabel, shareText }: {
 
   async function onClick() {
     if (typeof navigator.share === 'function' && /android|iphone|ipad|ipod/i.test(navigator.userAgent)) {
-      try { await navigator.share({ title: 'Immerse Research', text: shareText, url }); return; }
+      try { await navigator.share({ title: 'Immerse Interfaith', text: shareText, url }); return; }
       catch (e) { if ((e as Error).name === 'AbortError') return; }
     }
     try {

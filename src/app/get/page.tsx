@@ -31,7 +31,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
       title: c.metaTitle,
       description: c.metaDescription,
       url: `${SITE_URL}/get`,
-      siteName: 'Immerse Research',
+      siteName: 'Immerse Interfaith',
       type: 'website',
       images: [{ url: '/immerse-icon.png', width: 1024, height: 1024 }],
     },
@@ -105,7 +105,7 @@ export default async function GetPage({ searchParams }: Props) {
           priority
           className="w-28 h-28 sm:w-32 sm:h-32 rounded-[26px] sm:rounded-[29px] shadow-[0_8px_24px_rgba(0,0,0,0.18)]"
         />
-        <h1 dir="ltr" className="mt-5 text-[28px] sm:text-4xl font-bold text-gray-900 dark:text-[#E2EAF2]">Immerse Research</h1>
+        <h1 dir="ltr" className="mt-5 text-[28px] sm:text-4xl font-bold text-gray-900 dark:text-[#E2EAF2]">Immerse Interfaith</h1>
         <p className="mt-2 text-[15px] sm:text-[17px] leading-relaxed text-gray-600 dark:text-[#8FA4B8]">
           {c.tagline}<br className="sm:hidden" /> {c.availability}
         </p>

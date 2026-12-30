@@ -447,7 +447,7 @@ export async function exportAsMarkdown(selectedTags: TagRow[], opts: ExportOptio
     }
   }
 
-  lines.push('', '---', '*Made with Immerse Research*');
+  lines.push('', '---', '*Made with Immerse Interfaith*');
 
   const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
   triggerDownload(blob, `${exportBaseName(selectedTags)}.md`);

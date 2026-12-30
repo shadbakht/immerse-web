@@ -1,6 +1,6 @@
 {
   "name": "immerse-web",
-  "version": "1.8.9",
+  "version": "1.9.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -44,7 +44,7 @@
   "i18nCheck": {
     "allow": [
       "Immerse",
-      "Made with Immerse Research",
+      "Made with Immerse Interfaith",
       "Sacred texts from all traditions",
       "Support — Immerse",
       "Immerse Pro — Lifetime",
