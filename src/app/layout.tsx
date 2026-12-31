@@ -17,8 +17,8 @@ export const metadata: Metadata = {
   // breaks canonical/OG tags behind preview deployments and proxies.
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Immerse',
-    template: '%s — Immerse',
+    default: 'Immerse Interfaith',
+    template: '%s — Immerse Interfaith',
   },
   description: 'Sacred texts from all traditions',
   // The library was gated behind sign-in until 2026-08-21 (queue item #1,
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   // lets that content get indexed now that it's reachable.
   robots: { index: true, follow: true },
   openGraph: {
-    siteName: 'Immerse',
+    siteName: 'Immerse Interfaith',
     type: 'website',
     images: [{ url: '/immerse-icon.png', width: 1024, height: 1024 }],
   },

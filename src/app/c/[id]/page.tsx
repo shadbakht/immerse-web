@@ -32,7 +32,7 @@ const SELECT = 'id, kind, title, ref, payload, item_count';
 // Kept out of the returned object literal so the i18n:check linter doesn't flag
 // it as a hardcoded UI string — this is page <title> metadata, which a server
 // component cannot route through t().
-const NOT_FOUND_TITLE = 'Shared page not found';
+const NOT_FOUND_TITLE = 'Shared page not found — Immerse Interfaith';
 
 type SharedSetRow = {
   id: string;
@@ -69,7 +69,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const content = (((set as { content?: unknown } | null)?.content ?? []) as {
       a?: { snapshot_text?: string | null } | null;
     }[]);
-    const title = `${name} — cross-references on Immerse`;
+    const title = `${name} — cross-references on Immerse Interfaith`;
     const description = buildXrefShareMetaDescription(content, content.length);
     return {
       title: { absolute: title },
@@ -82,7 +82,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (row.kind === 'notes') {
     const entries = (Array.isArray(row.payload) ? row.payload : []) as NoteShareEntry[];
-    const title = `${name} — notes on Immerse`;
+    const title = `${name} — notes on Immerse Interfaith`;
     const description = buildNoteShareMetaDescription(entries, entries.length);
     return {
       title: { absolute: title },
@@ -95,7 +95,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const payload = (Array.isArray(row.payload) ? row.payload : []) as ImmTagExport[];
   const description = buildShareMetaDescription(payload, row.item_count ?? payload.length);
-  const title = `${shareHeading(payload, name)} — a compilation on Immerse`;
+  const title = `${shareHeading(payload, name)} — a compilation on Immerse Interfaith`;
   return {
     title: { absolute: title },
     description,

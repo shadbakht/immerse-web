@@ -6,7 +6,7 @@ import type { Metadata } from 'next';
 import { supportContent, resolveLocale, LEGAL_LANGUAGES } from '../legalContent';
 
 export const metadata: Metadata = {
-  title: 'Support — Immerse',
+  title: 'Support', // the root layout adds '— Immerse Interfaith'
   description: 'Get help with Immerse: contact us, manage your account and subscription, and find answers to common questions.',
 };
 

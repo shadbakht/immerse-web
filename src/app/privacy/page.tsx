@@ -1,8 +1,13 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { headers } from 'next/headers';
 import { directionOf } from '@immerse/i18n';
 import SiteHeader from '@/components/SiteHeader';
 import { legalContent, resolveLocale, LEGAL_LANGUAGES, type LegalSection } from '../legalContent';
+
+export const metadata: Metadata = {
+  title: 'Privacy Policy & Terms',
+};
 
 function Section({ title }: { title: string }) {
   return <h2 className="text-base font-bold text-gray-900 dark:text-[#E2EAF2] mt-8 mb-2">{title}</h2>;

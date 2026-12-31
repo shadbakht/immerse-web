@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Immerse Pro — Lifetime',
+  title: 'Pro Lifetime',
   robots: { index: false, follow: false },
 };
 
