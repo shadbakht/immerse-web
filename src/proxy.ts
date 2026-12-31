@@ -1,7 +1,15 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { oldDomainRedirect } from '@/lib/oldDomain';
 
 export async function proxy(request: NextRequest) {
+  const moved = oldDomainRedirect(request.headers.get('host'), request.nextUrl.pathname, request.nextUrl.search);
+  if (moved) {
+    // Permanent, so search engines carry the old address's standing over, but
+    // cached for an hour only: browsers otherwise keep a 308 indefinitely.
+    return NextResponse.redirect(moved, { status: 308, headers: { 'Cache-Control': 'public, max-age=3600' } });
+  }
+
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(

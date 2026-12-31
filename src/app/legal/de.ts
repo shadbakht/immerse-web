@@ -4,7 +4,7 @@ import type { LegalContent, SupportContent } from '../legalContent';
 
 export const legal: LegalContent = {
   back: '← Zurück zu Immerse',
-  home: 'Zu immerseresearch.app',
+  home: 'Zu immerseinterfaith.app',
   language: 'Sprache',
   legalHeading: 'Rechtliches',
   effectiveDate: 'Gültig ab: 29. Dezember 2026',
@@ -33,12 +33,12 @@ export const legal: LegalContent = {
     { title: '8. Dienste Dritter', paras: [{ text: 'Wir nutzen folgende Dienste Dritter für den Betrieb der App: Supabase (Backend-Datenbank und Authentifizierung), Apple und Google (Vertrieb über die Plattformen und In-App-Käufe), RevenueCat (Abonnementverwaltung unter iOS und Android) und Stripe (Zahlungsabwicklung im Web). Diese Dienste können Ihre Daten gemäß ihren eigenen Datenschutzrichtlinien verarbeiten und speichern.' }]},
     { title: '9. Datenspeicherung und Sicherheit', paras: [{ text: 'Wir treffen angemessene Vorkehrungen zum Schutz Ihrer Daten, darunter sichere Datenübertragung (HTTPS), Schutzmaßnahmen bei der Authentifizierung und kontrollierten Zugriff auf gespeicherte Daten. Kein System ist jedoch völlig sicher, und wir können keine absolute Sicherheit garantieren.' }]},
     { title: '10. Aufbewahrung von Daten', paras: [{ text: 'Wir bewahren Ihre Daten auf, solange Ihr Konto aktiv ist und soweit dies zur Bereitstellung der Dienste der App erforderlich ist. Wenn Sie Ihr Konto löschen, löschen oder anonymisieren wir Ihre Daten innerhalb eines angemessenen Zeitraums, sofern keine gesetzliche Aufbewahrungspflicht besteht.' }]},
-    { title: '11. Ihre Rechte und Einstellungen', paras: [{ text: 'Sie können jederzeit Ihre Anmerkungen und Inhalte einsehen, bearbeiten oder löschen; Inhalte zwischen öffentlich und privat umstellen; oder Ihr Konto löschen. Hilfe erhalten Sie unter support@immerseresearch.app.' }]},
+    { title: '11. Ihre Rechte und Einstellungen', paras: [{ text: 'Sie können jederzeit Ihre Anmerkungen und Inhalte einsehen, bearbeiten oder löschen; Inhalte zwischen öffentlich und privat umstellen; oder Ihr Konto löschen. Hilfe erhalten Sie unter support@immerseinterfaith.app.' }]},
     { title: '12. Datenschutz bei Kindern', paras: [{ text: 'Immerse richtet sich nicht an Kinder unter 13 Jahren. Wir erheben wissentlich keine personenbezogenen Daten von Kindern unter 13 Jahren. Sollten wir erfahren, dass solche Daten erhoben wurden, löschen wir sie umgehend.' }]},
     { title: '13. Inhaltliche Neutralität', paras: [{ text: 'Immerse bietet Zugang zu einer vielfältigen Sammlung spiritueller und philosophischer Texte aus vielen Traditionen. Wir befürworten kein bestimmtes Glaubenssystem und keine bestimmte Auslegung dieser Texte. Von Nutzern erstellte Inhalte geben die Ansichten der jeweiligen Nutzer wieder, nicht die von Immerse Interfaith.' }]},
     { title: '14. Exportierte Daten', paras: [{ text: 'Die App ermöglicht Ihnen, Ihre Anmerkungen und Lesedaten zu exportieren. Nach dem Export liegen diese Daten außerhalb unserer Kontrolle, und wir sind nicht dafür verantwortlich, wie sie verwendet, geteilt oder gespeichert werden.' }]},
     { title: '15. Änderungen dieser Erklärung', paras: [{ text: 'Wir können diese Datenschutzerklärung von Zeit zu Zeit aktualisieren. Änderungen werden durch Aktualisierung des obigen Datums „Gültig ab“ kenntlich gemacht. Die weitere Nutzung der App gilt als Zustimmung zur aktualisierten Erklärung.' }]},
-    { title: '16. Kontakt', paras: [{ text: 'Bei Fragen zu dieser Datenschutzerklärung erreichen Sie uns unter: support@immerseresearch.app' }]},
+    { title: '16. Kontakt', paras: [{ text: 'Bei Fragen zu dieser Datenschutzerklärung erreichen Sie uns unter: support@immerseinterfaith.app' }]},
   ],
 
   termsTitle: 'Nutzungsbedingungen für Immerse',
@@ -55,7 +55,7 @@ export const legal: LegalContent = {
     ]},
     { title: '5. Nutzerinhalte', paras: [{ text: 'Sie bleiben Eigentümer aller Inhalte, die Sie in der App erstellen. Durch die Nutzung der App gewähren Sie Immerse Interfaith eine beschränkte, nicht ausschließliche Lizenz, Ihre Inhalte ausschließlich zum Betrieb der App zu speichern, zu verarbeiten und anzuzeigen. Wenn Sie Inhalte öffentlich machen, können sie von anderen Immerse-Nutzern angesehen und mit Ihrem Benutzernamen verknüpft werden.' }]},
     { title: '6. Funktion „Entdecken“', paras: [{ text: 'Sie sind allein verantwortlich für Inhalte, die Sie öffentlich machen. Sie verpflichten sich, keine Inhalte zu veröffentlichen, die gegen geltendes Recht verstoßen, geistige Eigentumsrechte verletzen, beleidigend, verleumderisch, hasserfüllt oder schädlich oder anderweitig anstößig oder unangemessen sind. Wir behalten uns vor, öffentliche Inhalte zu entfernen und Konten, die gegen diese Bedingungen verstoßen, einzuschränken oder zu sperren.' }]},
-    { title: '7. Geistiges Eigentum', paras: [{ text: 'Die Texte in der Immerse-Bibliothek sind gemeinfrei oder werden mit Genehmigung verwendet. Wir beanspruchen kein Eigentum an diesen Werken. Sie verpflichten sich, keine Inhalte hochzuladen oder zu teilen, zu deren Nutzung Sie nicht berechtigt sind. Wenn Sie der Ansicht sind, dass Inhalte in der App Ihre Rechte verletzen, wenden Sie sich an support@immerseresearch.app.' }]},
+    { title: '7. Geistiges Eigentum', paras: [{ text: 'Die Texte in der Immerse-Bibliothek sind gemeinfrei oder werden mit Genehmigung verwendet. Wir beanspruchen kein Eigentum an diesen Werken. Sie verpflichten sich, keine Inhalte hochzuladen oder zu teilen, zu deren Nutzung Sie nicht berechtigt sind. Wenn Sie der Ansicht sind, dass Inhalte in der App Ihre Rechte verletzen, wenden Sie sich an support@immerseinterfaith.app.' }]},
     { title: '8. Von Nutzern importierte Inhalte', paras: [{ text: 'Alle mit einem Konto können eigene Bücher oder Dokumente importieren. Die importierte Datei selbst bleibt auf Ihrem Gerät und wird nicht auf unsere Server hochgeladen. Titel und Dateityp des Buches sowie alle Anmerkungen, die Sie darin machen, einschließlich der ausgewählten Textstellen, werden auf unseren Servern gespeichert und mit Ihrem Konto synchronisiert. Sie sind dafür verantwortlich, dass Sie zur Nutzung und Speicherung importierter Inhalte berechtigt sind. Wir prüfen Eigentum oder Lizenzen importierter Materialien nicht.' }]},
     { title: '9. Zulässige Nutzung', paras: [{ text: 'Sie verpflichten sich, die App nicht für rechtswidrige Zwecke zu nutzen, den Betrieb oder die Sicherheit der App nicht zu stören, nicht unbefugt auf private Daten anderer Nutzer zuzugreifen und die Funktion „Entdecken“ nicht zu missbrauchen.' }]},
     { title: '10. Datenschutz', paras: [{ text: 'Ihre Nutzung der App unterliegt außerdem unserer obigen Datenschutzerklärung, die durch Verweis Bestandteil dieser Bedingungen ist.' }]},
@@ -65,7 +65,7 @@ export const legal: LegalContent = {
     { title: '14. Inhaltliche Neutralität', paras: [{ text: 'Immerse bietet Zugang zu einem breiten Spektrum spiritueller und philosophischer Texte aus verschiedenen Traditionen. Wir befürworten kein bestimmtes Glaubenssystem und keine Auslegung dieser Texte. Von Nutzern erstellte Inhalte geben die Ansichten der jeweiligen Nutzer wieder, nicht die von Immerse Interfaith.' }]},
     { title: '15. Änderungen dieser Bedingungen', paras: [{ text: 'Wir können diese Bedingungen jederzeit aktualisieren. Die weitere Nutzung der App gilt als Zustimmung zu den aktualisierten Bedingungen. Wesentliche Änderungen werden durch Aktualisierung des Datums „Gültig ab“ kenntlich gemacht.' }]},
     { title: '16. Anwendbares Recht', paras: [{ text: 'Diese Bedingungen unterliegen den Gesetzen der Provinz British Columbia, Kanada, und werden nach diesen ausgelegt.' }]},
-    { title: '17. Kontakt', paras: [{ text: 'Bei Fragen zu diesen Bedingungen erreichen Sie uns unter: support@immerseresearch.app' }]},
+    { title: '17. Kontakt', paras: [{ text: 'Bei Fragen zu diesen Bedingungen erreichen Sie uns unter: support@immerseinterfaith.app' }]},
   ],
 
   guidelinesTitle: 'Gemeinschaftsrichtlinien',
@@ -81,7 +81,7 @@ export const legal: LegalContent = {
 
 export const support: SupportContent = {
   back: '← Zurück zu Immerse',
-  home: 'Zu immerseresearch.app',
+  home: 'Zu immerseinterfaith.app',
   language: 'Sprache',
   title: 'Support',
   intro: 'Brauchen Sie Hilfe mit Immerse? Wir helfen gern. Schreiben Sie uns eine E-Mail, und wir melden uns so bald wie möglich.',

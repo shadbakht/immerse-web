@@ -34,7 +34,7 @@ const APP_VERSION = pkg.version;
 const FEATURE_VIDEO_URL = 'https://youtu.be/6LfBemF6O30';
 
 // Same address as mobile's Settings → Help → Contact Support and /support.
-const SUPPORT_EMAIL = 'support@immerseresearch.app';
+const SUPPORT_EMAIL = 'support@immerseinterfaith.app';
 
 // Sign-in provider brand names, never translated.
 const PROVIDERS = [

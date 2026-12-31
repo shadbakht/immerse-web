@@ -44,11 +44,11 @@ export default async function SupportPage({ searchParams }: Props) {
         <div className="rounded-xl border border-gray-200 dark:border-[#2D4050] bg-white dark:bg-[#1B2A38] p-5 mb-2">
           <p className="text-xs font-bold tracking-widest uppercase text-gray-400 dark:text-[#5C7A8E] mb-2">{c.contactLabel}</p>
           <a
-            href="mailto:support@immerseresearch.app"
+            href="mailto:support@immerseinterfaith.app"
             dir="ltr"
             className="text-lg font-semibold text-[#1B6B7B] dark:text-[#2D9DB3] hover:underline"
           >
-            support@immerseresearch.app
+            support@immerseinterfaith.app
           </a>
         </div>
 

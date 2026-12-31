@@ -4,7 +4,7 @@ import type { LegalContent, SupportContent } from '../legalContent';
 
 export const legal: LegalContent = {
   back: '← Immerse’e dön',
-  home: 'immerseresearch.app’e git',
+  home: 'immerseinterfaith.app’e git',
   language: 'Dil',
   legalHeading: 'Yasal',
   effectiveDate: 'Yürürlük tarihi: 29 Aralık 2026',
@@ -33,12 +33,12 @@ export const legal: LegalContent = {
     { title: '8. Üçüncü taraf hizmetler', paras: [{ text: 'Uygulamayı işletmek için şu üçüncü taraf hizmetleri kullanırız: Supabase (arka uç veritabanı ve kimlik doğrulama), Apple ve Google (platform dağıtımı ve uygulama içi satın almalar), RevenueCat (iOS ve Android’de abonelik yönetimi) ve Stripe (web’de ödeme işleme). Bu hizmetler verilerinizi kendi gizlilik politikalarına uygun olarak işleyebilir ve saklayabilir.' }]},
     { title: '9. Veri depolama ve güvenlik', paras: [{ text: 'Verilerinizi korumak için güvenli veri iletimi (HTTPS), kimlik doğrulama korumaları ve saklanan verilere denetimli erişim gibi makul önlemler alırız. Ancak hiçbir sistem tamamen güvenli değildir ve mutlak güvenliği garanti edemeyiz.' }]},
     { title: '10. Verilerin saklanması', paras: [{ text: 'Verilerinizi hesabınız etkin olduğu sürece ve Uygulamanın hizmetlerini sunmak için gerektiği kadar saklarız. Hesabınızı silerseniz, yasanın saklamayı zorunlu kıldığı durumlar dışında verilerinizi makul bir süre içinde siler veya anonim hâle getiririz.' }]},
-    { title: '11. Haklarınız ve denetimleriniz', paras: [{ text: 'İstediğiniz zaman notlarınıza ve içeriğinize erişebilir, bunları düzenleyebilir veya silebilir; içeriği herkese açık ile özel arasında değiştirebilir; ya da hesabınızı silebilirsiniz. Yardım için support@immerseresearch.app adresine yazın.' }]},
+    { title: '11. Haklarınız ve denetimleriniz', paras: [{ text: 'İstediğiniz zaman notlarınıza ve içeriğinize erişebilir, bunları düzenleyebilir veya silebilir; içeriği herkese açık ile özel arasında değiştirebilir; ya da hesabınızı silebilirsiniz. Yardım için support@immerseinterfaith.app adresine yazın.' }]},
     { title: '12. Çocukların gizliliği', paras: [{ text: 'Immerse 13 yaşın altındaki çocuklara yönelik değildir. 13 yaşın altındaki çocuklardan bilerek kişisel bilgi toplamayız. Bu tür verilerin toplandığını fark edersek derhâl sileriz.' }]},
     { title: '13. İçerik tarafsızlığı', paras: [{ text: 'Immerse birçok gelenekten manevi ve felsefi metinlerden oluşan çeşitli bir koleksiyona erişim sunar. Belirli bir inanç sistemini veya bu metinlerin belirli bir yorumunu desteklemeyiz. Kullanıcıların oluşturduğu içerik, Immerse Interfaith’in değil, her bir kullanıcının görüşlerini yansıtır.' }]},
     { title: '14. Dışa aktarılan veriler', paras: [{ text: 'Uygulama, notlarınızı ve okuma verilerinizi dışa aktarmanıza olanak tanır. Dışa aktarıldıktan sonra bu veriler denetimimiz dışındadır ve nasıl kullanıldığından, paylaşıldığından veya saklandığından sorumlu değiliz.' }]},
     { title: '15. Bu politikadaki değişiklikler', paras: [{ text: 'Bu Gizlilik Politikası’nı zaman zaman güncelleyebiliriz. Değişiklikler yukarıdaki “Yürürlük tarihi” güncellenerek belirtilir. Uygulamayı kullanmaya devam etmeniz, güncellenmiş politikayı kabul ettiğiniz anlamına gelir.' }]},
-    { title: '16. Bize ulaşın', paras: [{ text: 'Bu Gizlilik Politikası hakkında sorularınız varsa bize şu adresten ulaşın: support@immerseresearch.app' }]},
+    { title: '16. Bize ulaşın', paras: [{ text: 'Bu Gizlilik Politikası hakkında sorularınız varsa bize şu adresten ulaşın: support@immerseinterfaith.app' }]},
   ],
 
   termsTitle: 'Immerse Hizmet Koşulları',
@@ -55,7 +55,7 @@ export const legal: LegalContent = {
     ]},
     { title: '5. Kullanıcı içeriği', paras: [{ text: 'Uygulamada oluşturduğunuz tüm içeriğin sahibi siz olmaya devam edersiniz. Uygulamayı kullanarak Immerse Interfaith’e, içeriğinizi yalnızca Uygulamayı işletmek amacıyla saklama, işleme ve görüntüleme konusunda sınırlı, münhasır olmayan bir lisans verirsiniz. İçeriği herkese açık yaparsanız diğer Immerse kullanıcıları tarafından görülebilir ve kullanıcı adınızla ilişkilendirilebilir.' }]},
     { title: '6. Keşfet özelliği', paras: [{ text: 'Herkese açık yaptığınız içerikten yalnızca siz sorumlusunuz. Geçerli herhangi bir yasayı ihlal eden, fikrî mülkiyet haklarını çiğneyen, taciz edici, karalayıcı, nefret içerikli veya zararlı ya da başka şekilde saldırgan veya uygunsuz içerik paylaşmamayı kabul edersiniz. Herhangi bir herkese açık içeriği kaldırma ve bu Koşulları ihlal eden hesapları kısıtlama veya kapatma hakkımız saklıdır.' }]},
-    { title: '7. Fikrî mülkiyet', paras: [{ text: 'Immerse kütüphanesindeki metinler ya kamu malıdır ya da izinle kullanılır. Bu eserler üzerinde mülkiyet iddia etmeyiz. Kullanma hakkına yasal olarak sahip olmadığınız içeriği yüklememeyi veya paylaşmamayı kabul edersiniz. Uygulamadaki bir içeriğin haklarınızı ihlal ettiğini düşünüyorsanız support@immerseresearch.app adresine yazın.' }]},
+    { title: '7. Fikrî mülkiyet', paras: [{ text: 'Immerse kütüphanesindeki metinler ya kamu malıdır ya da izinle kullanılır. Bu eserler üzerinde mülkiyet iddia etmeyiz. Kullanma hakkına yasal olarak sahip olmadığınız içeriği yüklememeyi veya paylaşmamayı kabul edersiniz. Uygulamadaki bir içeriğin haklarınızı ihlal ettiğini düşünüyorsanız support@immerseinterfaith.app adresine yazın.' }]},
     { title: '8. Kullanıcının içe aktardığı içerik', paras: [{ text: 'Hesabı olan herkes kendi kitaplarını veya belgelerini içe aktarabilir. İçe aktarılan dosyanın kendisi cihazınızda kalır ve sunucularımıza yüklenmez. Kitabın adı ve dosya türü ile seçtiğiniz pasajlar dahil kitaba eklediğiniz notlar sunucularımızda saklanır ve hesabınızla eşitlenir. İçe aktardığınız her içeriği kullanma ve saklama konusunda yasal hakkınız olduğundan emin olmak sizin sorumluluğunuzdadır. İçe aktarılan materyallerin mülkiyetini veya lisansını doğrulamayız.' }]},
     { title: '9. Kabul edilebilir kullanım', paras: [{ text: 'Uygulamayı yasa dışı amaçlarla kullanmamayı, Uygulamanın işleyişine veya güvenliğine müdahale etmemeyi, diğer kullanıcıların özel verilerine izinsiz erişmeye çalışmamayı ve Keşfet özelliğini kötüye kullanmamayı kabul edersiniz.' }]},
     { title: '10. Gizlilik', paras: [{ text: 'Uygulamayı kullanımınız ayrıca yukarıdaki Gizlilik Politikamıza tabidir; bu politika atıf yoluyla bu Koşulların bir parçasıdır.' }]},
@@ -65,7 +65,7 @@ export const legal: LegalContent = {
     { title: '14. İçerik tarafsızlığı', paras: [{ text: 'Immerse farklı geleneklerden geniş bir manevi ve felsefi metin yelpazesine erişim sunar. Belirli bir inanç sistemini veya bu metinlerin herhangi bir yorumunu desteklemeyiz. Kullanıcıların oluşturduğu içerik, Immerse Interfaith’in değil, her bir kullanıcının görüşlerini yansıtır.' }]},
     { title: '15. Bu Koşullardaki değişiklikler', paras: [{ text: 'Bu Koşulları istediğimiz zaman güncelleyebiliriz. Uygulamayı kullanmaya devam etmeniz, güncellenmiş Koşulları kabul ettiğiniz anlamına gelir. Önemli değişiklikler “Yürürlük tarihi” güncellenerek belirtilir.' }]},
     { title: '16. Uygulanacak hukuk', paras: [{ text: 'Bu Koşullar, Kanada’nın British Columbia eyaletinin yasalarına tabidir ve bu yasalara göre yorumlanır.' }]},
-    { title: '17. İletişim', paras: [{ text: 'Bu Koşullar hakkında sorularınız varsa bize şu adresten ulaşın: support@immerseresearch.app' }]},
+    { title: '17. İletişim', paras: [{ text: 'Bu Koşullar hakkında sorularınız varsa bize şu adresten ulaşın: support@immerseinterfaith.app' }]},
   ],
 
   guidelinesTitle: 'Topluluk kuralları',
@@ -81,7 +81,7 @@ export const legal: LegalContent = {
 
 export const support: SupportContent = {
   back: '← Immerse’e dön',
-  home: 'immerseresearch.app’e git',
+  home: 'immerseinterfaith.app’e git',
   language: 'Dil',
   title: 'Destek',
   intro: 'Immerse ile ilgili yardıma mı ihtiyacınız var? Yardımcı olmaktan memnuniyet duyarız. Bize e-posta gönderin, en kısa sürede dönüş yapalım.',

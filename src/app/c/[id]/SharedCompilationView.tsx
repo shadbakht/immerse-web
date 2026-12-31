@@ -57,7 +57,7 @@ export default function SharedCompilationView({
 
       <div className="mt-10 border-t border-gray-100 pt-4 dark:border-[#2D4050]">
         <a
-          href="https://immerseresearch.app"
+          href="https://immerseinterfaith.app"
           className="text-sm text-[#1B6B7B] hover:underline dark:text-[#2D9DB3]"
         >
           {t('sharePage.footer')}

@@ -11,7 +11,9 @@ import { useCallback, useState } from 'react';
 export type FirstUseHintKey =
   | 'marginIcon' | 'questionSearch'
   // Publish a Compilation / X-Ref from its ⋮ menu (components/PublishMenuHint).
-  | 'compilationPublish' | 'xrefPublish';
+  | 'compilationPublish' | 'xrefPublish'
+  // Temporary, after the move to immerseinterfaith.app (lib/movedNotice).
+  | 'movedImports';
 
 const storageKey = (key: FirstUseHintKey) => `immerse.hint.${key}`;
 

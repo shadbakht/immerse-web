@@ -30,7 +30,7 @@ const en: GetContent = {
   readInBrowser: 'read in your browser',
   copyLink: 'Copy link to share',
   copied: 'Link copied',
-  home: 'Go to immerseresearch.app',
+  home: 'Go to immerseinterfaith.app',
   language: 'Language',
 };
 
@@ -47,7 +47,7 @@ export const getContent: Record<string, GetContent> = {
     readInBrowser: 'lee en tu navegador',
     copyLink: 'Copiar enlace para compartir',
     copied: 'Enlace copiado',
-    home: 'Ir a immerseresearch.app',
+    home: 'Ir a immerseinterfaith.app',
     language: 'Idioma',
   },
   de: {
@@ -61,7 +61,7 @@ export const getContent: Record<string, GetContent> = {
     readInBrowser: 'im Browser lesen',
     copyLink: 'Link zum Teilen kopieren',
     copied: 'Link kopiert',
-    home: 'Zu immerseresearch.app',
+    home: 'Zu immerseinterfaith.app',
     language: 'Sprache',
   },
   fr: {
@@ -75,7 +75,7 @@ export const getContent: Record<string, GetContent> = {
     readInBrowser: 'lire dans votre navigateur',
     copyLink: 'Copier le lien à partager',
     copied: 'Lien copié',
-    home: 'Aller sur immerseresearch.app',
+    home: 'Aller sur immerseinterfaith.app',
     language: 'Langue',
   },
   ru: {
@@ -89,7 +89,7 @@ export const getContent: Record<string, GetContent> = {
     readInBrowser: 'читайте в браузере',
     copyLink: 'Скопировать ссылку',
     copied: 'Ссылка скопирована',
-    home: 'Перейти на immerseresearch.app',
+    home: 'Перейти на immerseinterfaith.app',
     language: 'Язык',
   },
   zh: {
@@ -103,7 +103,7 @@ export const getContent: Record<string, GetContent> = {
     readInBrowser: '在浏览器中阅读',
     copyLink: '复制链接以分享',
     copied: '链接已复制',
-    home: '前往 immerseresearch.app',
+    home: '前往 immerseinterfaith.app',
     language: '语言',
   },
   tr: {
@@ -117,7 +117,7 @@ export const getContent: Record<string, GetContent> = {
     readInBrowser: 'tarayıcınızda okuyun',
     copyLink: 'Paylaşmak için bağlantıyı kopyala',
     copied: 'Bağlantı kopyalandı',
-    home: 'immerseresearch.app’e git',
+    home: 'immerseinterfaith.app’e git',
     language: 'Dil',
   },
   fa: {
@@ -131,7 +131,7 @@ export const getContent: Record<string, GetContent> = {
     readInBrowser: 'در مرورگر بخوانید',
     copyLink: 'کپی پیوند برای اشتراک‌گذاری',
     copied: 'پیوند کپی شد',
-    home: 'رفتن به immerseresearch.app',
+    home: 'رفتن به immerseinterfaith.app',
     language: 'زبان',
   },
   ar: {
@@ -145,7 +145,7 @@ export const getContent: Record<string, GetContent> = {
     readInBrowser: 'اقرأ في متصفحك',
     copyLink: 'انسخ الرابط للمشاركة',
     copied: 'تم نسخ الرابط',
-    home: 'الانتقال إلى immerseresearch.app',
+    home: 'الانتقال إلى immerseinterfaith.app',
     language: 'اللغة',
   },
   pt: {
@@ -159,7 +159,7 @@ export const getContent: Record<string, GetContent> = {
     readInBrowser: 'leia no seu navegador',
     copyLink: 'Copiar link para compartilhar',
     copied: 'Link copiado',
-    home: 'Ir para immerseresearch.app',
+    home: 'Ir para immerseinterfaith.app',
     language: 'Idioma',
   },
   hi: {
@@ -173,7 +173,7 @@ export const getContent: Record<string, GetContent> = {
     readInBrowser: 'अपने ब्राउज़र में पढ़ें',
     copyLink: 'शेयर करने के लिए लिंक कॉपी करें',
     copied: 'लिंक कॉपी हो गया',
-    home: 'immerseresearch.app पर जाएं',
+    home: 'immerseinterfaith.app पर जाएं',
     language: 'भाषा',
   },
 };

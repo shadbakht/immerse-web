@@ -28,7 +28,7 @@ export async function POST() {
       return NextResponse.json({ error: 'no_customer' }, { status: 400 });
     }
 
-    const origin = process.env.NEXT_PUBLIC_SITE_URL || 'https://immerseresearch.app';
+    const origin = process.env.NEXT_PUBLIC_SITE_URL || 'https://immerseinterfaith.app';
 
     // There is no /settings route — Settings is a client-side tab inside
     // AppShell — so land back on the root with ?tab=settings, which AppShell

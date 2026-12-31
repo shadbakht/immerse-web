@@ -131,7 +131,7 @@ $0.99/month Pro subscription. Required Vercel env vars:
 - `STRIPE_WEBHOOK_SECRET` — `whsec_...`
 - `NEXT_PUBLIC_SITE_URL` — `https://immerse-two.vercel.app`
   ⚠️ Found **unset** in production on 2026-11-01 (share links came out as a bare `/c/<id>`). Every
-  reader of it must fall back to `SITE_URL` (`src/lib/siteUrl.ts`, `https://immerseresearch.app`).
+  reader of it must fall back to `SITE_URL` (`src/lib/siteUrl.ts`, `https://immerseinterfaith.app`).
 
 Webhook endpoint: `https://immerse-two.vercel.app/api/stripe/webhook`
 Listens to: `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`

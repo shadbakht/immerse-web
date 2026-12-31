@@ -45,7 +45,7 @@ export async function POST(request: Request) {
     if (error) console.error('[stripe/checkout] could not save customer id', error);
   }
 
-  const origin = process.env.NEXT_PUBLIC_SITE_URL || 'https://immerseresearch.app';
+  const origin = process.env.NEXT_PUBLIC_SITE_URL || 'https://immerseinterfaith.app';
 
   if (lifetime && !process.env.STRIPE_LIFETIME_PRICE_ID) {
     console.error('[stripe/checkout] STRIPE_LIFETIME_PRICE_ID is not set');

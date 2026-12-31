@@ -4,7 +4,7 @@ import LanguageMenu, { type LanguageLink } from './LanguageMenu';
 
 /**
  * Top bar for the standalone pages (/get, /privacy, /support): the app icon,
- * linking home to immerseresearch.app, and the language picker.
+ * linking home to immerseinterfaith.app, and the language picker.
  */
 export default function SiteHeader({
   homeLabel, languageLabel, languages, currentLanguage,

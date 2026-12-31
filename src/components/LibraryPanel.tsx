@@ -19,6 +19,7 @@ import { scriptScale, treeDepthWeight } from '@/lib/readerTypography';
 import { fetchRecentlyAdded, pickRecentlyAdded, type RecentlyAddedData } from '@/lib/recentlyAdded';
 import { useFirstUseHint } from '@/lib/useFirstUseHint';
 import FirstUseHint from './FirstUseHint';
+import MovedNotice from './MovedNotice';
 
 // Categories whose books have no canonical order and should display
 // alphabetically (mirrors the mobile LibraryScreen normalised sort).
@@ -1155,6 +1156,8 @@ export default function LibraryPanel({ activeTab, userId, onOpenBook, onCollapse
             className="mt-3"
           />
         )}
+        {/* Importing needs an account, so guests have nothing to bring back. */}
+        {userId && !loading && !isSearching && importedBooks.length === 0 && <MovedNotice />}
       </div>
 
       {/* Body */}

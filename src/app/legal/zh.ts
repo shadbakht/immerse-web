@@ -4,7 +4,7 @@ import type { LegalContent, SupportContent } from '../legalContent';
 
 export const legal: LegalContent = {
   back: '← 返回 Immerse',
-  home: '前往 immerseresearch.app',
+  home: '前往 immerseinterfaith.app',
   language: '语言',
   legalHeading: '法律信息',
   effectiveDate: '生效日期：2026 年 12 月 29 日',
@@ -33,12 +33,12 @@ export const legal: LegalContent = {
     { title: '8. 第三方服务', paras: [{ text: '我们使用以下第三方服务来运营本应用：Supabase（后端数据库和身份验证）、Apple 和 Google（平台分发和 App 内购买）、RevenueCat（iOS 和 Android 上的订阅管理）以及 Stripe（网页上的付款处理）。这些服务可能会依据其各自的隐私政策处理和存储你的数据。' }]},
     { title: '9. 数据存储与安全', paras: [{ text: '我们采取合理措施保护你的数据，包括安全的数据传输（HTTPS）、身份验证保护以及对存储数据的访问控制。但没有任何系统是绝对安全的，我们无法保证绝对的安全。' }]},
     { title: '10. 数据保留', paras: [{ text: '在你的账户处于有效状态期间，以及为提供本应用服务所必需的期间内，我们会保留你的数据。如果你删除账户，我们将在合理期限内删除或匿名化你的数据，法律要求保留的情况除外。' }]},
-    { title: '11. 你的权利与控制', paras: [{ text: '你可以随时访问、编辑或删除你的批注和内容；在公开与私密之间切换内容；或删除你的账户。如需帮助，请发送邮件至 support@immerseresearch.app。' }]},
+    { title: '11. 你的权利与控制', paras: [{ text: '你可以随时访问、编辑或删除你的批注和内容；在公开与私密之间切换内容；或删除你的账户。如需帮助，请发送邮件至 support@immerseinterfaith.app。' }]},
     { title: '12. 儿童隐私', paras: [{ text: 'Immerse 不面向 13 岁以下的儿童。我们不会在知情的情况下收集 13 岁以下儿童的个人信息。如果我们发现收集了此类数据，将立即删除。' }]},
     { title: '13. 内容中立', paras: [{ text: 'Immerse 提供来自众多传统的多样灵性与哲学文本。我们不认可任何特定的信仰体系，也不认可对这些文本的任何特定诠释。用户生成的内容代表各用户本人的观点，而非 Immerse Interfaith 的观点。' }]},
     { title: '14. 导出的数据', paras: [{ text: '本应用允许你导出批注和阅读数据。数据一经导出即不在我们的控制范围内，我们不对其被如何使用、分享或存储负责。' }]},
     { title: '15. 本政策的变更', paras: [{ text: '我们可能会不时更新本隐私政策。变更将通过更新上方的“生效日期”体现。继续使用本应用即表示你接受更新后的政策。' }]},
-    { title: '16. 联系我们', paras: [{ text: '如对本隐私政策有任何疑问，请联系我们：support@immerseresearch.app' }]},
+    { title: '16. 联系我们', paras: [{ text: '如对本隐私政策有任何疑问，请联系我们：support@immerseinterfaith.app' }]},
   ],
 
   termsTitle: 'Immerse 服务条款',
@@ -55,7 +55,7 @@ export const legal: LegalContent = {
     ]},
     { title: '5. 用户内容', paras: [{ text: '你在本应用中创建的所有内容的所有权仍归你所有。使用本应用即表示你授予 Immerse Interfaith 一项有限的、非独占的许可，仅为运营本应用而存储、处理和展示你的内容。如果你将内容公开，其他 Immerse 用户可以查看，且内容会与你的用户名关联。' }]},
     { title: '6. 发现功能', paras: [{ text: '你对你公开的内容负全部责任。你同意不发布违反任何适用法律、侵犯知识产权、具有辱骂性、诽谤性、仇恨性或有害性，或以其他方式令人反感或不当的内容。我们保留删除任何公开内容，以及限制或终止违反本条款之账户的权利。' }]},
-    { title: '7. 知识产权', paras: [{ text: 'Immerse 书库中的文本均属公有领域或经许可使用。我们不主张对这些作品的所有权。你同意不上传或分享你无合法使用权的内容。如果你认为本应用中的内容侵犯了你的权利，请联系 support@immerseresearch.app。' }]},
+    { title: '7. 知识产权', paras: [{ text: 'Immerse 书库中的文本均属公有领域或经许可使用。我们不主张对这些作品的所有权。你同意不上传或分享你无合法使用权的内容。如果你认为本应用中的内容侵犯了你的权利，请联系 support@immerseinterfaith.app。' }]},
     { title: '8. 用户导入的内容', paras: [{ text: '拥有账户的用户都可以导入自己的书籍或文档。导入的文件本身保留在你的设备上，不会上传到我们的服务器。书名、文件类型以及你在书中所做的批注（包括你选取的段落）会存储在我们的服务器上，并同步到你的账户。你有责任确保你拥有使用和存储任何导入内容的合法权利。我们不核实导入材料的所有权或授权情况。' }]},
     { title: '9. 可接受的使用', paras: [{ text: '你同意不将本应用用于非法目的，不干扰本应用的运行或安全，不试图未经授权访问其他用户的私密数据，也不滥用发现功能。' }]},
     { title: '10. 隐私', paras: [{ text: '你对本应用的使用还受上文隐私政策的约束，该政策通过引用并入本条款。' }]},
@@ -65,7 +65,7 @@ export const legal: LegalContent = {
     { title: '14. 内容中立', paras: [{ text: 'Immerse 提供来自不同传统的广泛灵性与哲学文本。我们不认可任何特定的信仰体系，也不认可对这些文本的任何诠释。用户生成的内容代表各用户本人的观点，而非 Immerse Interfaith 的观点。' }]},
     { title: '15. 本条款的变更', paras: [{ text: '我们可能随时更新本条款。继续使用本应用即表示你接受更新后的条款。重大变更将通过更新“生效日期”体现。' }]},
     { title: '16. 适用法律', paras: [{ text: '本条款受加拿大不列颠哥伦比亚省法律管辖，并依其解释。' }]},
-    { title: '17. 联系方式', paras: [{ text: '如对本条款有任何疑问，请联系我们：support@immerseresearch.app' }]},
+    { title: '17. 联系方式', paras: [{ text: '如对本条款有任何疑问，请联系我们：support@immerseinterfaith.app' }]},
   ],
 
   guidelinesTitle: '社区准则',
@@ -81,7 +81,7 @@ export const legal: LegalContent = {
 
 export const support: SupportContent = {
   back: '← 返回 Immerse',
-  home: '前往 immerseresearch.app',
+  home: '前往 immerseinterfaith.app',
   language: '语言',
   title: '支持',
   intro: '使用 Immerse 时需要帮助？我们很乐意协助。给我们发邮件，我们会尽快回复。',
