@@ -6,7 +6,7 @@ import { useSyncExternalStore } from 'react';
 // `beforeinstallprompt` once the site qualifies as installable (manifest +
 // icons, see app/manifest.ts); holding on to that event lets our own button
 // open the browser's install dialog. Safari and Firefox never fire it, so the
-// button simply never appears there (Safari users have File → Add to Dock).
+// button simply never appears there (Safari gets components/AddToDockTip).
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -31,7 +31,7 @@ if (typeof window !== 'undefined') {
   });
 }
 
-function isStandalone() {
+export function isStandalone() {
   return (
     window.matchMedia('(display-mode: standalone)').matches ||
     // Safari's own flag for Home Screen / Dock web apps

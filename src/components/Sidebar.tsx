@@ -9,6 +9,7 @@ import type { NavTab } from './AppShell';
 import type { TranslationKey } from '@immerse/i18n';
 import { useTranslation } from '@/contexts/LanguageProvider';
 import { useInstallPrompt } from '@/lib/useInstallPrompt';
+import AddToDockTip from './AddToDockTip';
 import {
   HomeIcon,
   LibraryIcon,
@@ -130,6 +131,7 @@ export default function Sidebar({ activeTab, onTabChange, user }: SidebarProps) 
           {t('nav.installApp')}
         </button>
       )}
+      <AddToDockTip />
 
       {/* Footer */}
       <div className="px-5 pb-6 pt-3 border-t border-white/10 flex items-center justify-between gap-3">
