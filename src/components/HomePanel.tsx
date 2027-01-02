@@ -165,6 +165,9 @@ export default function HomePanel({ userId, onOpenBook, onTabChange }: HomePanel
     return d.toLocaleDateString(uiLanguage, { month: 'short', day: 'numeric' });
   }
 
+  // Titled as in Continue reading below; the server's own can differ ("The Kitáb-i-Íqán").
+  const titledRecaps = recaps.map(r => ({ ...r, title: recentBooks.find(b => b.bookId === r.book_id)?.title ?? r.title }));
+
   const statItems = [
     { label: t('home.tags'),  count: stats.tags,  color: '#3B82F6', tab: 'tags'  },
     { label: t('home.notes'), count: stats.notes, color: '#F59E0B', tab: 'notes' },
@@ -183,7 +186,7 @@ export default function HomePanel({ userId, onOpenBook, onTabChange }: HomePanel
         ) : (
           <>
             {aiRecap.enabled ? (
-              !!userId && recaps.length > 0 && <RecapTiles recaps={recaps} onOpen={id => onOpenBook(id)} />
+              !!userId && recaps.length > 0 && <RecapTiles recaps={titledRecaps} onOpen={id => onOpenBook(id)} />
             ) : (
             <div className="grid grid-cols-3 gap-4 mb-10">
               {statItems.map(({ label, count, color, tab }) => (
