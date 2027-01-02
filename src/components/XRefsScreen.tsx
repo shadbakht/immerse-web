@@ -648,7 +648,7 @@ export default function XRefsScreen({ userId, onOpenBook, onOpenLibrary }: XRefs
                   >
                     <span className="flex-1 text-sm font-medium text-gray-800 dark:text-[#D2DCE8]">{pair.name}</span>
                     <span className="text-xs text-gray-400 dark:text-[#5C7A8E] shrink-0">{pair.xrefs.length}</span>
-                    <span className={`text-gray-400 dark:text-[#5C7A8E] text-sm shrink-0 transition-transform duration-150 inline-block ${isOpen ? 'rotate-90' : ''} rtl:-scale-x-100`}>›</span>
+                    <span className={`text-gray-400 dark:text-[#5C7A8E] text-sm shrink-0 transition-transform duration-150 inline-block ${isOpen ? 'rotate-90 rtl:-rotate-90' : ''}`}>›</span>
                   </button>
 
                   {isOpen && (

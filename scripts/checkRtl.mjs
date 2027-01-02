@@ -8,6 +8,8 @@ import { join } from 'path';
 
 const RE_UTIL = /className="[^"]*\b(ml|mr|pl|pr|left|right)-[0-9[]/;
 const RE_TEXT = /\btext-(left|right)\b/;
+// Browsers mirror ‹ and › in right-to-left text themselves; a CSS flip turns them back.
+const RE_FLIP = /rtl:-scale-x-100.*[‹›]/;
 const roots = ['src/components', 'src/app'];
 const offenders = [];
 
@@ -17,7 +19,7 @@ function walk(dir) {
     if (statSync(p).isDirectory()) { walk(p); continue; }
     if (!/\.(t|j)sx?$/.test(name)) continue;
     readFileSync(p, 'utf8').split('\n').forEach((line, i) => {
-      if (RE_UTIL.test(line) || RE_TEXT.test(line)) {
+      if (RE_UTIL.test(line) || RE_TEXT.test(line) || RE_FLIP.test(line)) {
         offenders.push(`${p}:${i + 1}  ${line.trim()}`);
       }
     });

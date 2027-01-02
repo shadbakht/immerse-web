@@ -503,7 +503,7 @@ export default function NotesScreen({ userId, onOpenBook, onOpenLibrary }: Notes
             >
               <span className="flex-1 text-sm font-medium text-gray-800 dark:text-[#D2DCE8] truncate">{trad.name}</span>
               <span className="text-xs text-gray-400 dark:text-[#5C7A8E] shrink-0">{totalNotes}</span>
-              <span className={`text-gray-400 dark:text-[#5C7A8E] text-sm shrink-0 transition-transform duration-150 inline-block rtl:-scale-x-100 ${tradOpen ? 'rotate-90' : ''}`}>›</span>
+              <span className={`text-gray-400 dark:text-[#5C7A8E] text-sm shrink-0 transition-transform duration-150 inline-block ${tradOpen ? 'rotate-90 rtl:-rotate-90' : ''}`}>›</span>
             </button>
 
             {tradOpen && trad.books.map(book => {
@@ -519,7 +519,7 @@ export default function NotesScreen({ userId, onOpenBook, onOpenLibrary }: Notes
                   >
                     <span className="flex-1 text-sm text-gray-700 dark:text-[#B8C7D6] truncate">{book.title}</span>
                     <span className="text-xs text-gray-400 dark:text-[#5C7A8E] shrink-0">{book.notes.length}</span>
-                    <span className={`text-gray-400 dark:text-[#5C7A8E] text-sm shrink-0 transition-transform duration-150 inline-block rtl:-scale-x-100 ${bookOpen ? 'rotate-90' : ''}`}>›</span>
+                    <span className={`text-gray-400 dark:text-[#5C7A8E] text-sm shrink-0 transition-transform duration-150 inline-block ${bookOpen ? 'rotate-90 rtl:-rotate-90' : ''}`}>›</span>
                   </button>
 
                   {/* Note items */}

@@ -189,7 +189,7 @@ export default function TagPanel({ visible, onClose, userId, selectionText, onSa
             className="flex-1 flex items-center gap-1.5 min-w-0 text-start cursor-pointer"
           >
             <span className="truncate text-sm text-gray-800 dark:text-[#D2DCE8]">{tag.name}</span>
-            <span className={`inline-block rtl:-scale-x-100 text-gray-400 dark:text-[#5C7A8E] text-sm transition-transform ${isOpen ? 'rotate-90' : ''}`}>›</span>
+            <span className={`inline-block text-gray-400 dark:text-[#5C7A8E] text-sm transition-transform ${isOpen ? 'rotate-90 rtl:-rotate-90' : ''}`}>›</span>
           </button>
 
           {/* Add child button */}

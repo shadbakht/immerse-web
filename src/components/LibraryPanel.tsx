@@ -420,7 +420,7 @@ export default function LibraryPanel({ activeTab, userId, onOpenBook, onCollapse
                       className="leading-4 text-gray-400 dark:text-[#5C7A8E]"
                       style={{ fontSize: `calc(0.75rem * ${treeScale})` }}
                     >{childSlugs.length}</span>
-                    <span className={`text-gray-400 dark:text-[#5C7A8E] text-sm transition-transform duration-150 inline-block ${isOpen ? 'rotate-90' : ''} rtl:-scale-x-100`}>›</span>
+                    <span className={`text-gray-400 dark:text-[#5C7A8E] text-sm transition-transform duration-150 inline-block ${isOpen ? 'rotate-90 rtl:-rotate-90' : ''}`}>›</span>
                   </div>
                 </button>
               </div>
@@ -1255,7 +1255,7 @@ export default function LibraryPanel({ activeTab, userId, onOpenBook, onCollapse
                         className="leading-4 text-gray-400 dark:text-[#5C7A8E]"
                         style={{ fontSize: `calc(0.75rem * ${treeScale})` }}
                       >{rootSlugs.length}</span>
-                      <span className={`text-gray-400 dark:text-[#5C7A8E] text-sm transition-transform duration-150 inline-block ${isOpen ? 'rotate-90' : ''} rtl:-scale-x-100`}>›</span>
+                      <span className={`text-gray-400 dark:text-[#5C7A8E] text-sm transition-transform duration-150 inline-block ${isOpen ? 'rotate-90 rtl:-rotate-90' : ''}`}>›</span>
                     </div>
                   </button>
                 </div>
@@ -1283,7 +1283,7 @@ export default function LibraryPanel({ activeTab, userId, onOpenBook, onCollapse
                   <span className="text-sm font-medium text-gray-800 dark:text-[#D2DCE8] truncate">{t('library.myBooks')}</span>
                   <div className="flex items-center gap-2 shrink-0 ms-2">
                     <span className="text-xs text-gray-400 dark:text-[#5C7A8E]">{importedBooks.length}</span>
-                    <span className={`text-gray-400 dark:text-[#5C7A8E] text-sm transition-transform duration-150 inline-block ${myBooksOpen ? 'rotate-90' : ''} rtl:-scale-x-100`}>›</span>
+                    <span className={`text-gray-400 dark:text-[#5C7A8E] text-sm transition-transform duration-150 inline-block ${myBooksOpen ? 'rotate-90 rtl:-rotate-90' : ''}`}>›</span>
                   </div>
                 </button>
               </div>

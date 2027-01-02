@@ -108,7 +108,7 @@ function NavRow({ label, sub, value, onClick }: { label: string; sub?: string; v
         {sub && <span className="block text-xs text-gray-400 dark:text-[#5C7A8E] mt-0.5">{sub}</span>}
       </span>
       {value && <span className="text-sm text-gray-500 dark:text-[#8FA4B8]">{value}</span>}
-      <span className="text-lg leading-none text-gray-400 dark:text-[#5C7A8E] rtl:-scale-x-100" aria-hidden>›</span>
+      <span className="text-lg leading-none text-gray-400 dark:text-[#5C7A8E]" aria-hidden>›</span>
     </button>
   );
 }
@@ -122,7 +122,7 @@ function ExpandRow({ label, value, children }: { label: string; value?: string; 
         <span className="min-w-0 flex-1 text-sm text-gray-700 dark:text-[#D2DCE8]">{label}</span>
         {value && !open && <span className="text-sm text-gray-500 dark:text-[#8FA4B8]">{value}</span>}
         <span
-          className={`text-lg leading-none text-gray-400 dark:text-[#5C7A8E] transition-transform ${open ? 'rotate-90' : 'rtl:-scale-x-100'}`}
+          className={`text-lg leading-none text-gray-400 dark:text-[#5C7A8E] transition-transform ${open ? 'rotate-90 rtl:-rotate-90' : ''}`}
           aria-hidden
         >
           ›
@@ -378,7 +378,7 @@ export default function SettingsPanel({ user }: SettingsPanelProps) {
               title={t('common.back')}
               className="w-9 h-9 -ms-2 flex items-center justify-center rounded-lg text-2xl leading-none text-gray-500 dark:text-[#8FA4B8] hover:bg-gray-100 dark:hover:bg-[#243040] transition-colors"
             >
-              <span className="rtl:-scale-x-100" aria-hidden>‹</span>
+              <span aria-hidden>‹</span>
             </button>
             <h1 className="text-2xl font-semibold text-gray-900 dark:text-[#E2EAF2]">{title}</h1>
           </div>
