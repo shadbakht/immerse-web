@@ -25,6 +25,18 @@ export default function RecapTiles({ recaps, onOpen }: {
     setCurrent(atEnd ? off.length - 1 : off.indexOf(Math.min(...off)));
   }
 
+  // A mouse can't swipe, so the dots and the arrows beside them move the row.
+  const show = (i: number) => row.current?.children[i]?.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
+  // Browsers mirror ‹ and › in right-to-left text by themselves, so no rtl flip here.
+  const arrow = (to: number, glyph: string) => (
+    <button
+      type="button" tabIndex={-1} aria-hidden="true" disabled={to < 0 || to >= recaps.length} onClick={() => show(to)}
+      className="w-8 h-8 rounded-full flex items-center justify-center text-xl leading-none pb-0.5 text-[#1B6B7B] dark:text-[#2D9DB3] hover:bg-[#1B6B7B]/10 dark:hover:bg-[#2D9DB3]/15 disabled:opacity-25 disabled:pointer-events-none transition-colors"
+    >
+      {glyph}
+    </button>
+  );
+
   return (
     <section className="mb-10">
       <h2 className="text-sm font-semibold text-gray-400 dark:text-[#5C7A8E] uppercase tracking-widest mb-4">
@@ -57,10 +69,17 @@ export default function RecapTiles({ recaps, onOpen }: {
         ))}
       </div>
       {recaps.length > 1 && (
-        <div aria-hidden="true" className="flex justify-center gap-1.5 mt-3">
+        <div className="flex justify-center items-center gap-2 mt-2">
+          {arrow(current - 1, '‹')}
           {recaps.map((r, i) => (
-            <span key={r.book_id} className={`w-[7px] h-[7px] rounded-full ${i === current ? 'bg-[#1B6B7B] dark:bg-[#2D9DB3]' : 'bg-gray-200 dark:bg-[#2D4050]'}`} />
+            <button
+              key={r.book_id} type="button" aria-label={r.title} aria-current={i === current} onClick={() => show(i)}
+              className="w-5 h-8 flex items-center justify-center"
+            >
+              <span className={`w-[7px] h-[7px] rounded-full ${i === current ? 'bg-[#1B6B7B] dark:bg-[#2D9DB3]' : 'bg-gray-200 dark:bg-[#2D4050]'}`} />
+            </button>
           ))}
+          {arrow(current + 1, '›')}
         </div>
       )}
     </section>

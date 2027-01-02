@@ -433,6 +433,9 @@ function renderFootnotes(text: string, onFootnoteClick: (n: string) => void, kp:
   return splitFootnoteMarkers(text, hasNote).map((seg, i) => {
     if ('marker' in seg) {
       const n = seg.marker;
+      // No note text (most Pali Canon books' source never had it): the number stays, as the
+      // same characters so highlights don't shift, but it is not a link to nothing.
+      if (!hasNote(n)) return <sup key={kp + i} className="text-[11px] opacity-60 ms-0.5 select-none">{n}</sup>;
       return (
         <sup
           key={kp + i}
@@ -3110,7 +3113,7 @@ export default function ReaderPanel({ target, userId, onOpenBook, xrefPickFrom, 
                 <span className="text-xs font-bold text-[#1B6B7B] dark:text-[#2D9DB3] uppercase tracking-widest mb-2 block">
                   {t('reader.footnote')} {activeFootnote.num}
                 </span>
-                <p className="text-sm text-gray-700 dark:text-[#B8C7D6] leading-relaxed">
+                <p className="text-sm text-gray-700 dark:text-[#B8C7D6] leading-relaxed whitespace-pre-line">
                   {activeFootnote.text || <span className="text-gray-400 dark:text-[#5C7A8E]">{t('reader.footnoteUnavailable')}</span>}
                 </p>
               </div>
