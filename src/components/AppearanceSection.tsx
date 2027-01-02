@@ -405,7 +405,7 @@ function Pills({ options, value, onChange }: {
   );
 }
 
-function Toggle({ label, hint, value, onChange, disabled = false }: {
+export function Toggle({ label, hint, value, onChange, disabled = false }: {
   label: string; hint?: string; value: boolean; onChange: (v: boolean) => void; disabled?: boolean;
 }) {
   return (

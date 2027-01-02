@@ -7,6 +7,10 @@ import type { Catalog } from '@/lib/catalog';
 import { ContextMenu, type MenuOption } from './ContextMenu';
 import { useTranslation } from '@/contexts/LanguageProvider';
 import ReadingRing from './ReadingRing';
+import RecapTiles from './RecapTiles';
+import { useAiRecap } from '@/lib/aiRecap';
+import { loadRecaps } from '@/lib/readingRecaps';
+import type { ReadingRecap } from '@/lib/recapRange';
 import { countReadingUnits, describeTimeLeft } from '@/lib/timeLeft';
 
 /** How many books Recently Viewed shows. Mobile's recentBooksMerge.ts has the
@@ -44,9 +48,23 @@ export default function HomePanel({ userId, onOpenBook, onTabChange }: HomePanel
   // bookId → reading units (words; characters for zh/ja) left in the chapter.
   const [unitsLeft, setUnitsLeft] = useState<Record<string, number>>({});
 
+  // The AI recap stands where the three count tiles were; switched off in Settings,
+  // the tiles come back.
+  const aiRecap = useAiRecap(supabase, userId || null);
+  const [recaps, setRecaps] = useState<ReadingRecap[]>([]);
+
   useEffect(() => {
     load();
   }, [userId]);
+
+  useEffect(() => {
+    if (!userId || !aiRecap.enabled) return;
+    let alive = true;
+    loadRecaps(supabase, userId, rows => { if (alive) setRecaps(rows); }).catch(() => {});
+    return () => { alive = false; };
+    // supabase is a browser singleton.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId, aiRecap.enabled]);
 
   async function load() {
     setLoading(true);
@@ -133,6 +151,7 @@ export default function HomePanel({ userId, onOpenBook, onTabChange }: HomePanel
   async function handleRemoveRecentBook(bookId: string) {
     try { await supabase.from('reading_progress').delete().eq('user_id', userId).eq('book_id', bookId); } catch {}
     setRecentBooks(prev => prev.filter(b => b.bookId !== bookId));
+    setRecaps(prev => prev.filter(r => r.book_id !== bookId));
   }
 
   function formatDate(iso: string) {
@@ -163,7 +182,9 @@ export default function HomePanel({ userId, onOpenBook, onTabChange }: HomePanel
           </div>
         ) : (
           <>
-            {/* Stats */}
+            {aiRecap.enabled ? (
+              !!userId && recaps.length > 0 && <RecapTiles recaps={recaps} onOpen={id => onOpenBook(id)} />
+            ) : (
             <div className="grid grid-cols-3 gap-4 mb-10">
               {statItems.map(({ label, count, color, tab }) => (
                 <button
@@ -178,6 +199,7 @@ export default function HomePanel({ userId, onOpenBook, onTabChange }: HomePanel
                 </button>
               ))}
             </div>
+            )}
 
             {/* Recently read */}
             <h2 className="text-sm font-semibold text-gray-400 dark:text-[#5C7A8E] uppercase tracking-widest mb-4">

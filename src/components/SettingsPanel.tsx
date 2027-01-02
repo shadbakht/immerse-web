@@ -7,7 +7,8 @@ import { isInTrial } from '@/lib/proStatus';
 import { FONT_OPTIONS, applyFontSize, DEFAULT_FONT_SIZE, type FontSize } from '@/lib/fontSize';
 import { webProPrice } from '@/lib/proPrice';
 import { applyColorMode, getStoredColorMode, type ColorMode } from '@/lib/colorMode';
-import AppearanceSection from './AppearanceSection';
+import AppearanceSection, { Toggle } from './AppearanceSection';
+import { useAiRecap } from '@/lib/aiRecap';
 import { UI_LANGUAGES, type TranslationKey } from '@immerse/i18n';
 import { useLanguage, useTranslation } from '@/contexts/LanguageProvider';
 import Onboarding from './Onboarding';
@@ -142,6 +143,7 @@ export default function SettingsPanel({ user }: SettingsPanelProps) {
   const { t } = useTranslation();
   const { uiLanguage, setUiLanguage } = useLanguage();
   const isGuest = !user;
+  const aiRecap = useAiRecap(supabase, user?.id ?? null);
   const [fontSize, setFontSize] = useState<FontSize>(DEFAULT_FONT_SIZE);
   const [colorMode, setColorMode] = useState<ColorMode>('light');
   const [isPro, setIsPro] = useState(false);
@@ -658,6 +660,17 @@ export default function SettingsPanel({ user }: SettingsPanelProps) {
 
             <Section title={t('settings.sectionReading')}>
               <NavRow label={t('settings.readerAppearance')} sub={t('appearance.navHint')} onClick={() => openPage('appearance')} />
+              {/* On mobile this sits in Daily Quotes & Reading Plan, a screen web lacks. */}
+              {!isGuest && (
+                <div className="px-5 pt-1 pb-4">
+                  <Toggle
+                    label={t('reminders.enableRecap')}
+                    hint={aiRecap.enabled ? t('reminders.recapOnSub') : t('reminders.recapOffSub')}
+                    value={aiRecap.enabled}
+                    onChange={aiRecap.setEnabled}
+                  />
+                </div>
+              )}
             </Section>
 
             <Section title={t('settings.sectionApp')}>

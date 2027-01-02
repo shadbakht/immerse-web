@@ -37,6 +37,8 @@ import ShareTooLongDialog from './ShareTooLongDialog';
 import { fitsQuoteCard } from '@/lib/quoteCardLimit';
 import { markBookFinished } from '@/lib/finishedBooks';
 import { useDocumentDark, useWhalie, whaliePaletteFor } from '@/lib/whalie/whalie';
+import { useAiRecap } from '@/lib/aiRecap';
+import { useReadingTrail } from '@/lib/useReadingTrail';
 
 interface Passage {
   id: string;
@@ -927,6 +929,14 @@ export default function ReaderPanel({ target, userId, onOpenBook, xrefPickFrom, 
   // `target.bookId` has already flipped but `setToc([])` hasn't yet applied.
   const tocForBookRef     = useRef<string | null>(null);
 
+  // What was read here, for Home's AI recap. Not imported books, not guests.
+  const aiRecap = useAiRecap(supabase, userId ?? null);
+  const markJump = useReadingTrail({
+    supabase, scrollRef,
+    bookId: !loading && !isImported && passages.length > 0 ? target?.bookId ?? null : null,
+    userId: aiRecap.enabled ? userId || null : null,
+  });
+
   useEffect(() => {
     if (!target?.bookId) return;
     if (target.bookId !== loadedBookIdRef.current) {
@@ -944,6 +954,7 @@ export default function ReaderPanel({ target, userId, onOpenBook, xrefPickFrom, 
     // to just leave the reader sitting wherever it already was.
     if (!target.passageId) return;
     lastSavedPidRef.current = target.passageId;
+    markJump();
     // block 'start' (see scrollToPassageWhenReady) — 'center' scrolls a
     // taller-than-viewport passage's opening line off the top.
     document.getElementById(`p-${target.passageId}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -2422,6 +2433,7 @@ export default function ReaderPanel({ target, userId, onOpenBook, xrefPickFrom, 
   }
 
   function returnToSpot() {
+    markJump();
     const box = scrollRef.current;
     const el = returnSpot && document.getElementById(returnSpot.elementId);
     if (box && el) scrollToAnchor(box, { el, offset: returnSpot.offset, gap: returnSpot.gap }, 'smooth');
@@ -2430,6 +2442,7 @@ export default function ReaderPanel({ target, userId, onOpenBook, xrefPickFrom, 
   }
 
   function scrollToPassage(passageId: string) {
+    markJump();
     if (scrollRef.current) {
       // Null at the very top of the book: '' sends the pill back there.
       const a = topPassage(scrollRef.current);
